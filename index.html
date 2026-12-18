@@ -556,6 +556,7 @@
         { id: 'BIO5', name: 'CHAP 05 細胞遺傳學', pages: 14 },
         { id: 'BIO6', name: 'CHAP 06 古典遺傳學', pages: 35 },
         { id: 'BIO7', name: 'CHAP 07 分子生物學及遺傳工程', pages: 97 },
+        { id: 'BIO8', name: 'CHAP 08 動物生理學', pages: 243 },
         { id: 'BIO8-1', name: '  8-1 概論', pages: 3 },
         { id: 'BIO8-2', name: '  8-2 循環系統', pages: 25 },
         { id: 'BIO8-3', name: '  8-3 免疫系統', pages: 33 },
@@ -569,6 +570,7 @@
         { id: 'BIO8-11', name: '  8-11 消化系統', pages: 20 },
         { id: 'BIO9', name: 'CHAP 09 演化論', pages: 46 },
         { id: 'BIO10', name: 'CHAP 10 生態學・行為學', pages: 35 },
+        { id: 'BIO11', name: 'CHAP 11 生物分類學', pages: 149 },
         { id: 'BIO11-1', name: '  11-1 病毒學', pages: 24 },
         { id: 'BIO11-2', name: '  11-2 細菌學', pages: 21 },
         { id: 'BIO11-3', name: '  11-3 原生生物學', pages: 10 },
@@ -578,12 +580,14 @@
       ]
     };
 
-    // 依頁數排序的優先清單（頁數高者優先滾瓜爛熟；計算章額外加權）
-    // 普化計算核心：GC12(89), GC6(101), GC9(88), GC2(126) 等
+    // 優先清單（2026-12-18 更新）
+    // 普化：先打前6章基礎（GC0–GC5），再進入計算核心
+    // 有機：先打前4章基礎（OC0–OC3）
+    // 生物：分子生物 CHAP07 為弱項且占比重，優先加強；其餘依頁數
     const PRIORITY_CHAPS = {
-      '普通化學': ['GC2', 'GC6', 'GC12', 'GC9', 'GC5', 'GC14', 'GC1', 'GC3', 'GC10', 'GC8', 'GC11', 'GC7', 'GC13', 'GC0', 'GC15', 'GC4', 'GC16'],
-      '有機化學': ['OC10', 'OC8', 'OC5', 'OC14', 'OC9', 'OC0', 'OC2', 'OC11', 'OC4', 'OC6', 'OC1', 'OC7', 'OC13', 'OC15', 'OC12', 'OC3'],
-      '生物': ['BIO7', 'BIO11-5', 'BIO2', 'BIO4', 'BIO8-10', 'BIO1', 'BIO9', 'BIO6', 'BIO10', 'BIO8-3', 'BIO8-6', 'BIO8-2', 'BIO11-1', 'BIO11-2', 'BIO8-11', 'BIO8-8', 'BIO8-5', 'BIO8-7', 'BIO8-9', 'BIO4-1', 'BIO4-2', 'BIO5', 'BIO8-4', 'BIO11-4', 'BIO11-6', 'BIO3', 'BIO11-3', 'BIO8-1']
+      '普通化學': ['GC0', 'GC1', 'GC2', 'GC3', 'GC4', 'GC5', 'GC6', 'GC12', 'GC9', 'GC11', 'GC7', 'GC10', 'GC8', 'GC13', 'GC14', 'GC15', 'GC16'],
+      '有機化學': ['OC0', 'OC1', 'OC2', 'OC3', 'OC4', 'OC5', 'OC8', 'OC10', 'OC9', 'OC14', 'OC6', 'OC7', 'OC11', 'OC12', 'OC13', 'OC15'],
+      '生物': ['BIO7', 'BIO2', 'BIO1', 'BIO4', 'BIO6', 'BIO8-10', 'BIO11-5', 'BIO9', 'BIO8-3', 'BIO8-6', 'BIO8-2', 'BIO10', 'BIO8-11', 'BIO11-1', 'BIO11-2', 'BIO8-8', 'BIO8-5', 'BIO8-7', 'BIO8-9', 'BIO4-1', 'BIO4-2', 'BIO5', 'BIO8-4', 'BIO11-4', 'BIO11-6', 'BIO3', 'BIO11-3', 'BIO8-1']
     };
 
     const SUBJECTS = ['普通化學', '有機化學', '生物', '英文', '國文'];
@@ -781,31 +785,32 @@
       }).join('');
     }
 
-    // Seed this week + next week（依頁數優先：普化高頁數計算章、有機大章、生物大章）
+    // Seed this week + next week
+    // 下週起：普化先打前6章（GC0–GC5）、有機先打前4章（OC0–OC3）、生物加強 CHAP07 分子生物
     function seedInitialPlans() {
-      // 若已有「含頁數」的新版排程則不重種；僅有舊版則清除舊系統任務後重種
-      const hasNew = state.tasks.some(t => t.note && t.note.includes('頁'));
-      if (hasNew) return;
+      // 若已有「基礎章」標記的新版排程則不重種
+      const hasFoundation = state.tasks.some(t => t.note && t.note.includes('基礎章'));
+      if (hasFoundation) return;
       state.tasks = state.tasks.filter(t => !(t.note && t.note.includes('系統排程')));
 
       // 本週 12/14–12/20 工時40h，12/19–20上班 → 僅輕量
-      // 優先：普化 GC12 酸鹼鹽(89頁)、GC6 溶液(101頁)
-      state.tasks.push({ id: uid(), title: '普化 CHAP12 酸鹼鹽的計算（89頁）— 限時 2 題', subject: '普通化學', minutes: 20, date: '2026-12-18', note: '系統排程·本週輕量·GC12·89頁', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '普化 CHAP0 快速入門（54頁）— 基礎概念瀏覽', subject: '普通化學', minutes: 20, date: '2026-12-18', note: '系統排程·本週輕量·GC0·基礎章', done: false, doneAt: null });
       state.tasks.push({ id: uid(), title: '快速回顧既有錯題', subject: '普通化學', minutes: 10, date: '2026-12-18', note: '系統排程·本週輕量', done: false, doneAt: null });
       state.tasks.push({ id: uid(), title: '英文醫學短文 1 篇 + 單字', subject: '英文', minutes: 15, date: '2026-12-19', note: '系統排程·上班日輕量', done: false, doneAt: null });
-      state.tasks.push({ id: uid(), title: '普化 CHAP12 公式／單位與常見題型複習', subject: '普通化學', minutes: 15, date: '2026-12-20', note: '系統排程·上班日輕量·GC12', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '普化 CHAP01 原子構造與週期表（69頁）— 重點公式', subject: '普通化學', minutes: 15, date: '2026-12-20', note: '系統排程·上班日輕量·GC1·基礎章', done: false, doneAt: null });
 
       // 下週 12/21–12/27，休假 12/21、12/25；工時40h
-      // 休假日可多一點：開始啃高頁數章，但絕不一次趕完
-      state.tasks.push({ id: uid(), title: '普化 CHAP12 酸鹼鹽的計算（89頁）— 限時練習 25 分', subject: '普通化學', minutes: 25, date: '2026-12-21', note: '系統排程·休假日·GC12·建議3週消化', done: false, doneAt: null });
-      state.tasks.push({ id: uid(), title: '生物 CHAP02 細胞學（56頁）— 重點架構', subject: '生物', minutes: 30, date: '2026-12-21', note: '系統排程·休假日·BIO2·約2週', done: false, doneAt: null });
-      state.tasks.push({ id: uid(), title: '普化 CHAP06 溶液中的化學反應（101頁）— 1 小節或計算', subject: '普通化學', minutes: 20, date: '2026-12-22', note: '系統排程·上班日·GC6·建議3週', done: false, doneAt: null });
+      // 普化前6章基礎、有機前4章基礎、生物加強分子生物（弱項）
+      state.tasks.push({ id: uid(), title: '普化 CHAP0–01 基礎複習 + 簡單計算', subject: '普通化學', minutes: 30, date: '2026-12-21', note: '系統排程·休假日·GC0/GC1·基礎章', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '生物 CHAP07 分子生物學及遺傳工程（97頁）— 架構入門', subject: '生物', minutes: 30, date: '2026-12-21', note: '系統排程·休假日·BIO7·弱項加強·約3–4週', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '普化 CHAP02 化學鍵理論（126頁）— 第一小節', subject: '普通化學', minutes: 20, date: '2026-12-22', note: '系統排程·上班日·GC2·基礎章·約4週', done: false, doneAt: null });
       state.tasks.push({ id: uid(), title: '英文短文 1 篇', subject: '英文', minutes: 15, date: '2026-12-23', note: '系統排程·上班日', done: false, doneAt: null });
-      state.tasks.push({ id: uid(), title: '有機 CHAP0 基礎觀念（81頁）— 入門重點', subject: '有機化學', minutes: 20, date: '2026-12-24', note: '系統排程·上班日·OC0·約3週', done: false, doneAt: null });
-      state.tasks.push({ id: uid(), title: '普化 CHAP12 或 GC6 續讀 + 計算', subject: '普通化學', minutes: 30, date: '2026-12-25', note: '系統排程·休假日·高頁數優先', done: false, doneAt: null });
-      state.tasks.push({ id: uid(), title: '國文閱讀理解練習（短篇）', subject: '國文', minutes: 25, date: '2026-12-25', note: '系統排程·休假日', done: false, doneAt: null });
-      state.tasks.push({ id: uid(), title: '生物 CHAP07 分子生物（97頁）或 CHAP02 續', subject: '生物', minutes: 20, date: '2026-12-26', note: '系統排程·上班日·大章拆讀', done: false, doneAt: null });
-      state.tasks.push({ id: uid(), title: '普化計算 1 題 + 艾賓豪斯複習', subject: '普通化學', minutes: 20, date: '2026-12-27', note: '系統排程·上班日', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '有機 CHAP0 基礎觀念（81頁）— 入門重點', subject: '有機化學', minutes: 20, date: '2026-12-24', note: '系統排程·上班日·OC0·基礎章·約3週', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '普化 CHAP02 化學鍵續讀 或 CHAP03 基礎有機觀念', subject: '普通化學', minutes: 30, date: '2026-12-25', note: '系統排程·休假日·基礎章', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '生物 CHAP07 分子生物（97頁）— 重點整理／題目', subject: '生物', minutes: 30, date: '2026-12-25', note: '系統排程·休假日·BIO7·弱項加強', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '國文閱讀理解練習（短篇）', subject: '國文', minutes: 20, date: '2026-12-25', note: '系統排程·休假日', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '有機 CHAP01 烷類（39頁）— 命名與性質', subject: '有機化學', minutes: 20, date: '2026-12-26', note: '系統排程·上班日·OC1·基礎章', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '普化基礎章複習 1 題 + 艾賓豪斯', subject: '普通化學', minutes: 20, date: '2026-12-27', note: '系統排程·上班日·基礎章', done: false, doneAt: null });
 
       saveState();
     }
