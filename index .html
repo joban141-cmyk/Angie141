@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>後中醫入學考 · 讀書追蹤與練習</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f6f3; --surface: #ffffff; --border: #e9e9e7; --text: #37352f;
+      --text-secondary: #787774; --accent: #2f3437; --blue: #337ea9; --blue-bg: #e7f3f8;
+      --green: #448361; --green-bg: #edf3ec; --orange: #d9730d; --orange-bg: #fbecdd;
+      --red: #e03e3e; --red-bg: #fdebec; --purple: #9065b0; --purple-bg: #f6f3f9;
+      --yellow: #cb912f; --yellow-bg: #fbf3db; --shadow: 0 1px 3px rgba(0,0,0,0.04);
+      --radius: 6px; --sidebar-w: 230px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar { width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border); padding: 16px 8px; position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+    .logo { font-size: 15px; font-weight: 600; padding: 8px 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .logo span { font-size: 18px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius); cursor: pointer; font-size: 14px; color: var(--text); transition: background 0.15s; margin-bottom: 2px; }
+    .nav-item:hover { background: #efefef; }
+    .nav-item.active { background: #efefef; font-weight: 500; }
+    .nav-item .icon { width: 18px; text-align: center; font-size: 15px; }
+    .sidebar-section { margin-top: 18px; padding: 0 12px; }
+    .sidebar-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .subject-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 3px; font-size: 12px; margin: 2px; cursor: pointer; border: 1px solid transparent; }
+    .subject-tag.active { border-color: currentColor; font-weight: 500; }
+    .tag-chem { background: var(--blue-bg); color: var(--blue); }
+    .tag-org { background: var(--purple-bg); color: var(--purple); }
+    .tag-bio { background: var(--green-bg); color: var(--green); }
+    .tag-eng { background: var(--orange-bg); color: var(--orange); }
+    .tag-chi { background: var(--yellow-bg); color: var(--yellow); }
+    .main { flex: 1; margin-left: var(--sidebar-w); padding: 24px 32px 48px; max-width: 960px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .page-title { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+    .page-sub { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); font-size: 13px; cursor: pointer; color: var(--text); font-family: inherit; transition: background 0.15s; }
+    .btn:hover { background: #efefef; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: #1a1a1a; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .btn-danger { color: var(--red); border-color: #f5c6c6; }
+    .btn-danger:hover { background: var(--red-bg); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card-title { font-size: 15px; font-weight: 600; }
+    .task-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .task-item:last-child { border-bottom: none; }
+    .task-check { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
+    .task-content { flex: 1; min-width: 0; }
+    .task-title { font-size: 14px; font-weight: 500; word-break: break-word; }
+    .task-title.done { text-decoration: line-through; color: var(--text-secondary); }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--text-secondary); }
+    .task-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; }
+    .task-item:hover .task-actions { opacity: 1; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; text-align: center; }
+    .stat-value { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+    .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .progress-bar { height: 6px; background: #efefef; border-radius: 3px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width 0.3s; }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      font-family: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(51,126,169,0.15); }
+    textarea { resize: vertical; min-height: 60px; }
+    label { font-size: 13px; font-weight: 500; display: block; margin-bottom: 4px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-group { margin-bottom: 12px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: var(--surface); border-radius: 10px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+    .modal-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .filter-bar select, .filter-bar input { width: auto; min-width: 120px; }
+    .empty { text-align: center; padding: 40px 20px; color: var(--text-secondary); font-size: 14px; }
+    .empty .icon { font-size: 32px; margin-bottom: 8px; opacity: 0.5; }
+    .weak-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .weak-item:last-child { border-bottom: none; }
+    .weak-bar { height: 8px; background: #efefef; border-radius: 4px; flex: 1; margin: 0 12px; overflow: hidden; }
+    .weak-fill { height: 100%; border-radius: 4px; }
+    .badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 500; }
+    .badge-due { background: var(--red-bg); color: var(--red); }
+    .badge-soon { background: var(--orange-bg); color: var(--orange); }
+    .badge-ok { background: var(--green-bg); color: var(--green); }
+    .badge-work { background: #eee; color: #666; }
+    .badge-rest { background: var(--green-bg); color: var(--green); }
+    .badge-chap { background: var(--blue-bg); color: var(--blue); }
+    .timer-display { font-size: 42px; font-weight: 700; text-align: center; letter-spacing: 2px; font-variant-numeric: tabular-nums; margin: 16px 0; }
+    .timer-controls { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .practice-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+    .practice-q { font-size: 15px; line-height: 1.7; margin-bottom: 16px; white-space: pre-wrap; }
+    .reading-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 12px; }
+    .reading-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .reading-body { font-size: 14px; line-height: 1.8; }
+    .reading-meta { font-size: 12px; color: var(--text-secondary); margin-top: 12px; }
+    .tip-box { background: var(--blue-bg); border: 1px solid #c5e0ed; border-radius: 8px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px; color: var(--blue); }
+    .hours-input { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+    .hours-input input { width: 60px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { font-weight: 600; color: var(--text-secondary); font-size: 12px; }
+    .phase-card { border-left: 4px solid var(--blue); padding-left: 14px; margin-bottom: 16px; }
+    .phase-card h4 { font-size: 15px; margin-bottom: 4px; }
+    .phase-card p { font-size: 13px; color: var(--text-secondary); }
+    .template-box { background: var(--bg); border-radius: 8px; padding: 14px; margin-bottom: 12px; font-size: 13px; }
+    .template-box strong { display: block; margin-bottom: 6px; }
+    .schedule-notice { background: var(--yellow-bg); border: 1px solid #e8d9a8; border-radius: 8px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px; color: #7a5c00; }
+    .chap-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .chap-item:last-child { border-bottom: none; }
+    .chap-item input { width: 16px; height: 16px; accent-color: var(--green); flex-shrink: 0; }
+    .chap-item .chap-name { flex: 1; }
+    .chap-item.done .chap-name { text-decoration: line-through; color: var(--text-secondary); }
+    .chap-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+    .chap-tab { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; cursor: pointer; }
+    .chap-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .sub-chap { padding-left: 28px; font-size: 12px; color: var(--text-secondary); }
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid var(--border); }
+      .app { flex-direction: column; }
+      .main { margin-left: 0; padding: 16px; }
+      .form-row { grid-template-columns: 1fr; }
+      .page-title { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo"><span>📚</span> 後中醫讀書追蹤</div>
+      <div class="nav-item active" data-page="week"><span class="icon">📅</span> 本週計畫</div>
+      <div class="nav-item" data-page="today"><span class="icon">✏️</span> 今日練習</div>
+      <div class="nav-item" data-page="chapters"><span class="icon">📖</span> 章節進度</div>
+      <div class="nav-item" data-page="review"><span class="icon">🔄</span> 複習提醒</div>
+      <div class="nav-item" data-page="weak"><span class="icon">📉</span> 弱點分析</div>
+      <div class="nav-item" data-page="errors"><span class="icon">📝</span> 錯題本</div>
+      <div class="nav-item" data-page="longterm"><span class="icon">🗺️</span> 2年計畫</div>
+      <div class="nav-item" data-page="template"><span class="icon">⏱️</span> 工時模板</div>
+      <div class="nav-item" data-page="settings"><span class="icon">⚙️</span> 設定</div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">學科篩選</div>
+        <div id="subjectFilters">
+          <span class="subject-tag tag-chem active" data-subj="普通化學">普化</span>
+          <span class="subject-tag tag-org active" data-subj="有機化學">有機</span>
+          <span class="subject-tag tag-bio active" data-subj="生物">生物</span>
+          <span class="subject-tag tag-eng active" data-subj="英文">英文</span>
+          <span class="subject-tag tag-chi active" data-subj="國文">國文</span>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">本週目標時數</div>
+        <div class="hours-input">
+          <input type="number" id="weeklyGoalHours" min="0" max="40" step="0.5" value="6">
+          <span>小時</span>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">下週工時設定</div>
+        <div class="form-group" style="margin-bottom:6px;">
+          <input type="number" id="nextWeekWorkHours" min="0" max="60" value="40" placeholder="工時">
+        </div>
+        <div class="form-group" style="margin-bottom:6px;">
+          <input type="text" id="nextWeekRestDays" placeholder="休假日 例: 12/21,12/25" value="12/21,12/25">
+        </div>
+        <button class="btn btn-sm btn-primary" style="width:100%;" onclick="generateNextWeekPlan()">產生下週進度</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- 本週計畫 -->
+      <div class="page active" id="page-week">
+        <div class="page-header">
+          <div>
+            <div class="page-title">本週計畫</div>
+            <div class="page-sub" id="weekRange"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" onclick="generateWeekPlan()">✨ 依弱點＋章節產生</button>
+            <button class="btn btn-primary" onclick="openTaskModal()">＋ 新增任務</button>
+          </div>
+        </div>
+        <div class="schedule-notice">
+          📌 進度已改為「依補習班講義分章」安排。任務會標明具體章節（如「普化 CHAP12 酸鹼鹽的計算」）。每週日 19:00 自動依工時產生下週進度；未提供則預設工時40小時、休假2天。
+        </div>
+        <div class="stats-grid" id="weekStats"></div>
+        <div class="tip-box" id="adaptiveTip" style="display:none;"></div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">任務清單（含章節標示）</div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" onclick="filterTasks('all')">全部</button>
+              <button class="btn btn-sm" onclick="filterTasks('pending')">未完成</button>
+              <button class="btn btn-sm" onclick="filterTasks('done')">已完成</button>
+            </div>
+          </div>
+          <div id="taskList"></div>
+        </div>
+      </div>
+
+      <!-- 今日練習 -->
+      <div class="page" id="page-today">
+        <div class="page-header">
+          <div>
+            <div class="page-title">今日練習</div>
+            <div class="page-sub">15–45 分鐘小任務 · 普通化學計算優先</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🧮 普通化學計算題 · 限時練習</div></div>
+          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div class="timer-controls">
+            <button class="btn" onclick="setTimer(15)">15分</button>
+            <button class="btn" onclick="setTimer(25)">25分</button>
+            <button class="btn" onclick="setTimer(45)">45分</button>
+            <button class="btn btn-primary" id="timerBtn" onclick="toggleTimer()">開始</button>
+            <button class="btn" onclick="resetTimer()">重置</button>
+          </div>
+          <div class="practice-box">
+            <div class="practice-q" id="chemQuestion">點擊「下一題」開始練習。</div>
+            <div class="form-group"><label>你的答案</label><input type="text" id="chemAnswer" placeholder="輸入計算結果…"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="checkChemAnswer()">核對答案</button>
+              <button class="btn" onclick="nextChemQuestion()">下一題</button>
+              <button class="btn" onclick="showChemSolution()">看詳解</button>
+            </div>
+            <div id="chemFeedback" style="margin-top:12px;font-size:14px;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📖 英文 · 生命科學／醫學短文</div>
+            <button class="btn btn-sm" onclick="nextReading()">換一篇</button>
+          </div>
+          <div id="readingArea"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">快速記錄錯題</div></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>學科</label>
+              <select id="quickErrSubj"><option>普通化學</option><option>有機化學</option><option>生物</option><option>英文</option><option>國文</option></select>
+            </div>
+            <div class="form-group">
+              <label>錯因分類</label>
+              <select id="quickErrCause"><option>計算錯誤</option><option>概念不清</option><option>公式記錯</option><option>題意誤解</option><option>粗心漏看</option><option>時間不足</option><option>其他</option></select>
+            </div>
+          </div>
+          <div class="form-group"><label>題目摘要 / 關鍵點</label><textarea id="quickErrNote" placeholder="簡述錯題重點…"></textarea></div>
+          <button class="btn btn-primary" onclick="addQuickError()">加入錯題本</button>
+        </div>
+      </div>
+
+      <!-- 章節進度 -->
+      <div class="page" id="page-chapters">
+        <div class="page-header">
+          <div>
+            <div class="page-title">章節進度</div>
+            <div class="page-sub">依補習班講義分章追蹤 · 勾選完成後會影響下週排程建議</div>
+          </div>
+        </div>
+        <div class="chap-tabs" id="chapTabs">
+          <div class="chap-tab active" data-subj="普通化學">普通化學</div>
+          <div class="chap-tab" data-subj="有機化學">有機化學</div>
+          <div class="chap-tab" data-subj="生物">生物</div>
+        </div>
+        <div class="stats-grid" id="chapStats"></div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" id="chapListTitle">普通化學章節</div>
+            <button class="btn btn-sm" onclick="markNextChapter()">標記下一章完成</button>
+          </div>
+          <div id="chapList"></div>
+        </div>
+        <div class="tip-box">
+          依最新頁數權重：頁數越高＝越常考、需滾瓜爛熟、分配更多週（約每25–30頁一週）。大章（如有機CHAP10 180頁、普化CHAP02 126頁、生物CHAP07 97頁）絕不會三天趕完。優先順序已內建於系統，可在此勾選完成進度。
+        </div>
+      </div>
+
+      <!-- 複習提醒 -->
+      <div class="page" id="page-review">
+        <div class="page-header">
+          <div>
+            <div class="page-title">複習提醒</div>
+            <div class="page-sub">艾賓豪斯間隔複習排程</div>
+          </div>
+          <button class="btn btn-primary" onclick="openReviewModal()">＋ 新增複習項目</button>
+        </div>
+        <div class="tip-box">間隔：第1天 → 第2天 → 第4天 → 第7天 → 第15天 → 第30天。完成後點「已複習」自動排下次。</div>
+        <div class="card"><div class="card-header"><div class="card-title">今日到期</div></div><div id="reviewDueList"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">即將到來</div></div><div id="reviewUpcomingList"></div></div>
+      </div>
+
+      <!-- 弱點分析 -->
+      <div class="page" id="page-weak">
+        <div class="page-header">
+          <div>
+            <div class="page-title">弱點分析</div>
+            <div class="page-sub">依答題、錯題與未完成章節動態調整</div>
+          </div>
+          <button class="btn" onclick="recalcWeakness()">重新計算</button>
+        </div>
+        <div class="stats-grid" id="weakStats"></div>
+        <div class="card"><div class="card-header"><div class="card-title">各科弱點分數</div></div><div id="weakList"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">建議下週調整方向</div></div><div id="weakSuggestions"></div></div>
+      </div>
+
+      <!-- 錯題本 -->
+      <div class="page" id="page-errors">
+        <div class="page-header">
+          <div>
+            <div class="page-title">錯題本</div>
+            <div class="page-sub">紀錄與錯因分類 · 可搜尋匯出</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" onclick="exportErrors()">📥 匯出 CSV</button>
+            <button class="btn btn-primary" onclick="openErrorModal()">＋ 新增錯題</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <select id="errFilterSubj" onchange="renderErrors()">
+            <option value="">全部學科</option><option>普通化學</option><option>有機化學</option><option>生物</option><option>英文</option><option>國文</option>
+          </select>
+          <select id="errFilterCause" onchange="renderErrors()">
+            <option value="">全部錯因</option><option>計算錯誤</option><option>概念不清</option><option>公式記錯</option><option>題意誤解</option><option>粗心漏看</option><option>時間不足</option><option>其他</option>
+          </select>
+          <input type="text" id="errSearch" placeholder="搜尋關鍵字…" oninput="renderErrors()" style="min-width:180px;">
+        </div>
+        <div class="card"><div id="errorList"></div></div>
+      </div>
+
+      <!-- 2年計畫 -->
+      <div class="page" id="page-longterm">
+        <div class="page-header">
+          <div>
+            <div class="page-title">2 年計畫 · 整體時程架構</div>
+            <div class="page-sub">目標考試：民國 117 年 3 月左右（約 15–16 個月）· 進度依補習班講義分章</div>
+          </div>
+        </div>
+        <div class="tip-box">目前為病房護理師，工時變動大。計畫採「打底 → 強化＋考古 → 衝刺」三階段，並以講義章節為單位推進。普通化學計算相關章全程優先。</div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;">三階段總覽（搭配章節）</div>
+          <div class="phase-card" style="border-color: var(--blue);">
+            <h4>第一階段：打底期（115/12 ～ 116/6）</h4>
+            <p>
+              <strong>普化</strong>：CHAP0→01→02→06→07→11→12→13（計算優先）→其餘<br>
+              <strong>有機</strong>：CHAP0 基礎 → 01烷 → 02立體 → 05烯 → 08芳香<br>
+              <strong>生物</strong>：CHAP01–07（概論、細胞、酵素、能量、遺傳）→ CHAP08 生理拆分進行<br>
+              重工時週 5–8h｜中等 8–12h｜輕鬆 12–16h
+            </p>
+          </div>
+          <div class="phase-card" style="border-color: var(--orange);">
+            <h4>第二階段：強化＋考古期（116/7 ～ 116/12）</h4>
+            <p>
+              完成剩餘章節 + 大量考古題與錯題本。生物 CHAP08 各系統、CHAP09–11 分類與生態；有機後半官能基與生物有機；普化熱力學、動力學、核化學。<br>
+              重工時 6–9h｜中等 10–14h｜輕鬆 14–18h
+            </p>
+          </div>
+          <div class="phase-card" style="border-color: var(--red);">
+            <h4>第三階段：衝刺期（117/1 ～ 117/3）</h4>
+            <p>全真模擬、弱點章節回補、國文英文穩定。考前 2 週以複習與錯題為主，少開新進度。</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">考試科目提醒（三校共通）</div>
+          <p style="font-size:14px;">國文、英文、化學（普通化學＋有機化學）、生物學（義守較常含生理學）。任一科缺考或零分通常不予錄取，選擇題多有倒扣。</p>
+        </div>
+      </div>
+
+      <!-- 工時模板 -->
+      <div class="page" id="page-template">
+        <div class="page-header">
+          <div>
+            <div class="page-title">依工時分級的每週讀書模板</div>
+            <div class="page-sub">核心原則 · 任務會帶具體章節名稱</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="template-box">
+            <strong>A. 重工時週（約 40 小時）</strong>
+            總讀書 5–7 小時。每天 15–25 分鐘小任務。<br>
+            例：普化 CHAP12 酸鹼計算 1–2 題｜英文短文 1 篇｜錯題回顧｜生物當前進度章節輕量
+          </div>
+          <div class="template-box">
+            <strong>B. 中等工時週（32–38 小時）</strong>
+            8–12 小時。可排 1–2 個完整時段完成一小节或一章重點。
+          </div>
+          <div class="template-box">
+            <strong>C. 輕鬆／休假較多週</strong>
+            12–18 小時。系統性推進章節 + 考古 + 整理錯題本。
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">自動排程規則</div>
+          <p style="font-size:14px;line-height:1.8;">
+            • 每週日 19:00 依「下週工時」與休假日自動產生帶章節名稱的任務。<br>
+            • 未提供則預設工時 40 小時、休假 2 天。<br>
+            • 會優先安排尚未完成的章節（從章節進度頁讀取）。
+          </p>
+        </div>
+      </div>
+
+      <!-- 設定 -->
+      <div class="page" id="page-settings">
+        <div class="page-header">
+          <div>
+            <div class="page-title">設定</div>
+            <div class="page-sub">調整每週學習量與偏好</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">每週學習量範圍</div>
+          <div class="form-group"><label>最低目標時數</label><input type="number" id="minHours" min="0" max="20" step="0.5" value="4"></div>
+          <div class="form-group"><label>最高目標時數</label><input type="number" id="maxHours" min="1" max="40" step="0.5" value="12"></div>
+          <div class="form-group">
+            <label>預設小任務時長（分鐘）</label>
+            <select id="defaultTaskMin"><option value="15">15</option><option value="25" selected>25</option><option value="30">30</option><option value="45">45</option></select>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">儲存設定</button>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">資料管理</div>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">資料存於本機 localStorage。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" onclick="exportAllData()">匯出全部資料</button>
+            <button class="btn" onclick="importAllData()">匯入資料</button>
+            <button class="btn btn-danger" onclick="clearAllData()">清除所有資料</button>
+          </div>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="handleImport(event)">
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Task Modal -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal">
+      <div class="modal-title" id="taskModalTitle">新增任務</div>
+      <input type="hidden" id="taskEditId">
+      <div class="form-group"><label>任務名稱</label><input type="text" id="taskTitle" placeholder="例：普化 CHAP12 酸鹼鹽計算練習"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>學科</label>
+          <select id="taskSubj"><option>普通化學</option><option>有機化學</option><option>生物</option><option>英文</option><option>國文</option></select>
+        </div>
+        <div class="form-group"><label>預估時間（分鐘）</label><input type="number" id="taskMin" min="5" max="120" value="25"></div>
+      </div>
+      <div class="form-group"><label>日期</label><input type="date" id="taskDate"></div>
+      <div class="form-group"><label>備註／章節</label><textarea id="taskNote" placeholder="可填章節代號"></textarea></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('taskModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveTask()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div class="modal-overlay" id="reviewModal">
+    <div class="modal">
+      <div class="modal-title">新增複習項目</div>
+      <div class="form-group"><label>內容標題</label><input type="text" id="reviewTitle" placeholder="例：普化 CHAP12 酸鹼平衡"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>學科</label>
+          <select id="reviewSubj"><option>普通化學</option><option>有機化學</option><option>生物</option><option>英文</option><option>國文</option></select>
+        </div>
+        <div class="form-group"><label>首次學習日</label><input type="date" id="reviewStart"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('reviewModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveReview()">加入排程</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Modal -->
+  <div class="modal-overlay" id="errorModal">
+    <div class="modal">
+      <div class="modal-title">新增錯題</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>學科</label>
+          <select id="errSubj"><option>普通化學</option><option>有機化學</option><option>生物</option><option>英文</option><option>國文</option></select>
+        </div>
+        <div class="form-group">
+          <label>錯因</label>
+          <select id="errCause"><option>計算錯誤</option><option>概念不清</option><option>公式記錯</option><option>題意誤解</option><option>粗心漏看</option><option>時間不足</option><option>其他</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>題目摘要</label><textarea id="errNote" placeholder="寫下重點或錯誤關鍵"></textarea></div>
+      <div class="form-group"><label>正確概念 / 解法筆記</label><textarea id="errSolution" placeholder="選填"></textarea></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('errorModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveError()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== Chapter Data from 補習班講義 ==========
+    // 依最新補習班講義（含頁數）· 頁數越高＝越常考、需更熟、分配更多週次
+    // 舊目次已廢棄。總規劃約 65 週（至 117/3）
+    const CHAPTERS = {
+      '普通化學': [
+        { id: 'GC0', name: 'CHAP 0 快速入門化學的最少必要知識', pages: 54 },
+        { id: 'GC1', name: 'CHAP 01 原子構造與週期表', pages: 69 },
+        { id: 'GC2', name: 'CHAP 02 化學鍵理論和分子形狀', pages: 126 },
+        { id: 'GC3', name: 'CHAP 03 基礎有機觀念', pages: 66 },
+        { id: 'GC4', name: 'CHAP 04 化學物質的命名', pages: 23 },
+        { id: 'GC5', name: 'CHAP 05 化學分子結構資訊的取得', pages: 70 },
+        { id: 'GC6', name: 'CHAP 06 溶液中的化學反應', pages: 101 },
+        { id: 'GC7', name: 'CHAP 07 氣體', pages: 57 },
+        { id: 'GC8', name: 'CHAP 08 液體和固體', pages: 63 },
+        { id: 'GC9', name: 'CHAP 09 物理平衡反應', pages: 88 },
+        { id: 'GC10', name: 'CHAP 10 化學熱力學', pages: 64 },
+        { id: 'GC11', name: 'CHAP 11 化學平衡', pages: 58 },
+        { id: 'GC12', name: 'CHAP 12 酸鹼鹽的計算', pages: 89 },
+        { id: 'GC13', name: 'CHAP 13 電化學', pages: 55 },
+        { id: 'GC14', name: 'CHAP 14 化學動力學', pages: 70 },
+        { id: 'GC15', name: 'CHAP 15 核化學', pages: 33 },
+        { id: 'GC16', name: 'CHAP 16 各種元素的化學行為趨勢', pages: 20 }
+      ],
+      '有機化學': [
+        { id: 'OC0', name: 'CHAP 0 有機基礎觀念 (Basic Concept)', pages: 81 },
+        { id: 'OC1', name: 'CHAP 01 烷類 (Alkane)', pages: 39 },
+        { id: 'OC2', name: 'CHAP 02 立體化學 (Stereochemistry)', pages: 71 },
+        { id: 'OC3', name: 'CHAP 03 環狀化合物 (Alicyclic Compounds)', pages: 23 },
+        { id: 'OC4', name: 'CHAP 04 鹵烷 (Alkyl Halide)', pages: 57 },
+        { id: 'OC5', name: 'CHAP 05 烯類 (Alkene)', pages: 110 },
+        { id: 'OC6', name: 'CHAP 06 共軛多烯 (Polyene)', pages: 52 },
+        { id: 'OC7', name: 'CHAP 07 炔類 (Alkyne)', pages: 39 },
+        { id: 'OC8', name: 'CHAP 08 芳香族化合物 (Aromatic Compounds)', pages: 112 },
+        { id: 'OC9', name: 'CHAP 09 醇類 (Alcohols)', pages: 96 },
+        { id: 'OC10', name: 'CHAP 10 醛類、酮類 (Aldehydes、Ketones)', pages: 180 },
+        { id: 'OC11', name: 'CHAP 11 酸和酸的衍生物 (Acid, Acid Derivatives)', pages: 66 },
+        { id: 'OC12', name: 'CHAP 12 胺類 (Amines)', pages: 33 },
+        { id: 'OC13', name: 'CHAP 13 生物有機化學 (Bio-Organic Compounds)', pages: 36 },
+        { id: 'OC14', name: 'CHAP 14 結構探測 (Structure Determination)', pages: 110 },
+        { id: 'OC15', name: 'CHAP 15 困難題型 (Mixed Problems)', pages: 36 }
+      ],
+      '生物': [
+        { id: 'BIO1', name: 'CHAP 01 生物概論及生物化學', pages: 47 },
+        { id: 'BIO2', name: 'CHAP 02 細胞學', pages: 56 },
+        { id: 'BIO3', name: 'CHAP 03 酵素學', pages: 11 },
+        { id: 'BIO4', name: 'CHAP 04 生物能量學', pages: 53 },
+        { id: 'BIO4-1', name: '  4-1 粒線體', pages: 30 },
+        { id: 'BIO4-2', name: '  4-2 葉綠體', pages: 24 },
+        { id: 'BIO5', name: 'CHAP 05 細胞遺傳學', pages: 14 },
+        { id: 'BIO6', name: 'CHAP 06 古典遺傳學', pages: 35 },
+        { id: 'BIO7', name: 'CHAP 07 分子生物學及遺傳工程', pages: 97 },
+        { id: 'BIO8-1', name: '  8-1 概論', pages: 3 },
+        { id: 'BIO8-2', name: '  8-2 循環系統', pages: 25 },
+        { id: 'BIO8-3', name: '  8-3 免疫系統', pages: 33 },
+        { id: 'BIO8-4', name: '  8-4 呼吸系統', pages: 14 },
+        { id: 'BIO8-5', name: '  8-5 排泄系統', pages: 16 },
+        { id: 'BIO8-6', name: '  8-6 內分泌系統', pages: 33 },
+        { id: 'BIO8-7', name: '  8-7 生殖系統', pages: 15 },
+        { id: 'BIO8-8', name: '  8-8 胚胎學及生物發育遺傳學', pages: 17 },
+        { id: 'BIO8-9', name: '  8-9 骨骼肌肉系統', pages: 15 },
+        { id: 'BIO8-10', name: '  8-10 神經感覺系統', pages: 52 },
+        { id: 'BIO8-11', name: '  8-11 消化系統', pages: 20 },
+        { id: 'BIO9', name: 'CHAP 09 演化論', pages: 46 },
+        { id: 'BIO10', name: 'CHAP 10 生態學・行為學', pages: 35 },
+        { id: 'BIO11-1', name: '  11-1 病毒學', pages: 24 },
+        { id: 'BIO11-2', name: '  11-2 細菌學', pages: 21 },
+        { id: 'BIO11-3', name: '  11-3 原生生物學', pages: 10 },
+        { id: 'BIO11-4', name: '  11-4 真菌學', pages: 13 },
+        { id: 'BIO11-5', name: '  11-5 植物學（含植物生理）', pages: 68 },
+        { id: 'BIO11-6', name: '  11-6 動物分類學', pages: 13 }
+      ]
+    };
+
+    // 依頁數排序的優先清單（頁數高者優先滾瓜爛熟；計算章額外加權）
+    // 普化計算核心：GC12(89), GC6(101), GC9(88), GC2(126) 等
+    const PRIORITY_CHAPS = {
+      '普通化學': ['GC2', 'GC6', 'GC12', 'GC9', 'GC5', 'GC14', 'GC1', 'GC3', 'GC10', 'GC8', 'GC11', 'GC7', 'GC13', 'GC0', 'GC15', 'GC4', 'GC16'],
+      '有機化學': ['OC10', 'OC8', 'OC5', 'OC14', 'OC9', 'OC0', 'OC2', 'OC11', 'OC4', 'OC6', 'OC1', 'OC7', 'OC13', 'OC15', 'OC12', 'OC3'],
+      '生物': ['BIO7', 'BIO11-5', 'BIO2', 'BIO4', 'BIO8-10', 'BIO1', 'BIO9', 'BIO6', 'BIO10', 'BIO8-3', 'BIO8-6', 'BIO8-2', 'BIO11-1', 'BIO11-2', 'BIO8-11', 'BIO8-8', 'BIO8-5', 'BIO8-7', 'BIO8-9', 'BIO4-1', 'BIO4-2', 'BIO5', 'BIO8-4', 'BIO11-4', 'BIO11-6', 'BIO3', 'BIO11-3', 'BIO8-1']
+    };
+
+    const SUBJECTS = ['普通化學', '有機化學', '生物', '英文', '國文'];
+    const INTERVALS = [1, 2, 4, 7, 15, 30];
+
+    let state = {
+      tasks: [], reviews: [], errors: [], sessions: [],
+      settings: { minHours: 4, maxHours: 12, defaultMin: 25, weeklyGoal: 6 },
+      chemIndex: 0, readingIndex: 0,
+      activeSubjects: [...SUBJECTS],
+      taskFilter: 'all',
+      lastAutoSchedule: null,
+      nextWeekWorkHours: 40,
+      nextWeekRestDays: '12/21,12/25',
+      chapterDone: {}, // { GC12: true, ... }
+      currentChapSubj: '普通化學'
+    };
+
+    const chemQuestions = [
+      { q: "25°C 時，0.1 M 的 HA 弱酸溶液，Ka = 1.0 × 10⁻⁵。求 [H⁺] 與 pH。（假設 x << 0.1）", ans: "1.0×10⁻³；pH = 3", sol: "Ka ≈ x²/0.1 = 1e-5 → x = 1e-3\n[H⁺] = 1.0×10⁻³ M，pH = 3", chap: 'GC12' },
+      { q: "將 0.20 mol NaOH 加入 1.0 L 的 0.30 M 醋酸（Ka = 1.8×10⁻⁵）中，求緩衝液 pH。", ans: "約 5.04", sol: "HA 剩 0.10，A⁻ = 0.20\npH = 4.74 + log(2) ≈ 5.04", chap: 'GC12' },
+      { q: "某氣體 27°C、2.0 atm、5.0 L。溫度升至 127°C、壓力 1.5 atm，求新體積。", ans: "約 8.89 L", sol: "V2 = (2×5×400)/(1.5×300) ≈ 8.89 L", chap: 'GC7' },
+      { q: "25°C Kw = 1.0×10⁻¹⁴。0.010 M NaOH 的 pH？", ans: "12.00", sol: "pOH = 2，pH = 12", chap: 'GC12' },
+      { q: "滴定 25.0 mL 0.100 M HCl 需 0.150 M NaOH 多少 mL？", ans: "16.7 mL", sol: "0.0025 / 0.15 ≈ 0.01667 L", chap: 'GC12' },
+      { q: "0.20 M 弱鹼 B 溶液 pH = 11.0，求 Kb。", ans: "約 5×10⁻⁵", sol: "[OH⁻]=1e-3，Kb ≈ 5e-6", chap: 'GC12' },
+      { q: "N2 + 3H2 ⇌ 2NH3，Kc = 0.50。起始 [N2]=1.0、[H2]=3.0，求平衡 [NH3] 近似。", ans: "約 0.66 M", sol: "數值/近似解 2x ≈ 0.66", chap: 'GC11' },
+      { q: "計算電池電動勢相關：標準情況下 Zn|Zn²⁺||Cu²⁺|Cu 的 E°（查表假設 Zn -0.76、Cu +0.34）。", ans: "1.10 V", sol: "E° = 0.34 - (-0.76) = 1.10 V", chap: 'GC13' }
+    ];
+
+    const readings = [
+      { title: "The Role of Mitochondria in Cellular Energy", body: "Mitochondria are often called the powerhouses of the cell. They generate most of the cell's supply of adenosine triphosphate (ATP), used as a source of chemical energy. In addition to supplying cellular energy, mitochondria are involved in other tasks such as signaling, cellular differentiation, and cell death, as well as maintaining control of the cell cycle and cell growth.", vocab: "ATP, signaling, differentiation, dysfunction" },
+      { title: "Pharmacokinetics: Absorption and Distribution", body: "Pharmacokinetics describes how the body affects a specific chemical after administration. The processes include absorption, distribution, metabolism, and excretion (ADME). Understanding these principles is essential for determining appropriate dosing regimens in clinical practice.", vocab: "absorption, distribution, metabolism, excretion, dosing" },
+      { title: "Inflammation and the Immune Response", body: "Inflammation is a protective response involving immune cells, blood vessels, and molecular mediators. The purpose is to eliminate the initial cause of cell injury, clear out necrotic cells and tissues, and initiate tissue repair. Key mediators include cytokines such as interleukins and tumor necrosis factor.", vocab: "inflammation, cytokines, interleukins, necrosis" },
+      { title: "Acid-Base Balance in the Human Body", body: "Maintaining blood pH within a narrow range (approximately 7.35–7.45) is critical for normal physiological function. The body uses buffer systems, respiratory control of CO₂, and renal regulation of bicarbonate to achieve homeostasis.", vocab: "buffer, bicarbonate, acidosis, alkalosis, homeostasis" }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('tcmStudyTracker');
+        if (raw) {
+          const saved = JSON.parse(raw);
+          state = { ...state, ...saved };
+        }
+      } catch (e) {}
+    }
+    function saveState() {
+      localStorage.setItem('tcmStudyTracker', JSON.stringify({
+        tasks: state.tasks, reviews: state.reviews, errors: state.errors, sessions: state.sessions,
+        settings: state.settings, chemIndex: state.chemIndex, readingIndex: state.readingIndex,
+        lastAutoSchedule: state.lastAutoSchedule, nextWeekWorkHours: state.nextWeekWorkHours,
+        nextWeekRestDays: state.nextWeekRestDays, chapterDone: state.chapterDone
+      }));
+    }
+
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function todayStr() { return new Date().toISOString().slice(0, 10); }
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + 'T12:00:00');
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+    function getWeekRange() {
+      const now = new Date();
+      const day = now.getDay();
+      const mon = new Date(now);
+      mon.setDate(now.getDate() - (day === 0 ? 6 : day - 1));
+      const sun = new Date(mon);
+      sun.setDate(mon.getDate() + 6);
+      const fmt = d => `${d.getMonth()+1}/${d.getDate()}`;
+      return `${fmt(mon)} – ${fmt(sun)}`;
+    }
+    function isThisWeek(dateStr) {
+      const d = new Date(dateStr + 'T12:00:00');
+      const now = new Date();
+      const day = now.getDay();
+      const mon = new Date(now);
+      mon.setDate(now.getDate() - (day === 0 ? 6 : day - 1));
+      mon.setHours(0,0,0,0);
+      const sun = new Date(mon);
+      sun.setDate(mon.getDate() + 7);
+      return d >= mon && d < sun;
+    }
+    function subjectClass(s) {
+      if (s === '普通化學') return 'tag-chem';
+      if (s === '有機化學') return 'tag-org';
+      if (s === '生物') return 'tag-bio';
+      if (s === '英文') return 'tag-eng';
+      return 'tag-chi';
+    }
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function getNextUndoneChapter(subj) {
+      const list = CHAPTERS[subj] || [];
+      const priority = PRIORITY_CHAPS[subj] || [];
+      for (const id of priority) {
+        if (!state.chapterDone[id]) {
+          const ch = list.find(c => c.id === id);
+          if (ch) return ch;
+        }
+      }
+      // fallback: highest pages first among remaining
+      const remain = list.filter(c => !state.chapterDone[c.id]).sort((a, b) => (b.pages || 0) - (a.pages || 0));
+      return remain[0] || null;
+    }
+
+    // 依頁數估算建議投入週數（避免百頁章節三天寫完）
+    // 約：每 25–30 頁 ≈ 1 週可消化（含練習），重點章可重複
+    function suggestedWeeks(pages) {
+      if (!pages || pages < 15) return 1;
+      if (pages < 40) return 1;
+      if (pages < 70) return 2;
+      if (pages < 100) return 3;
+      if (pages < 130) return 4;
+      return 5; // 180頁等級
+    }
+
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + el.dataset.page).classList.add('active');
+        if (el.dataset.page === 'week') renderWeek();
+        if (el.dataset.page === 'today') renderToday();
+        if (el.dataset.page === 'chapters') renderChapters();
+        if (el.dataset.page === 'review') renderReviews();
+        if (el.dataset.page === 'weak') renderWeak();
+        if (el.dataset.page === 'errors') renderErrors();
+      });
+    });
+
+    document.getElementById('subjectFilters').addEventListener('click', e => {
+      const tag = e.target.closest('.subject-tag');
+      if (!tag) return;
+      tag.classList.toggle('active');
+      state.activeSubjects = [...document.querySelectorAll('.subject-tag.active')].map(t => t.dataset.subj);
+      renderWeek(); renderReviews(); renderErrors();
+    });
+
+    // Chapter tabs
+    document.getElementById('chapTabs').addEventListener('click', e => {
+      const tab = e.target.closest('.chap-tab');
+      if (!tab) return;
+      document.querySelectorAll('.chap-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      state.currentChapSubj = tab.dataset.subj;
+      renderChapters();
+    });
+
+    function toggleChapter(id) {
+      state.chapterDone[id] = !state.chapterDone[id];
+      saveState();
+      renderChapters();
+    }
+
+    function markNextChapter() {
+      const ch = getNextUndoneChapter(state.currentChapSubj);
+      if (!ch) { alert('此科所有章節皆已完成！'); return; }
+      state.chapterDone[ch.id] = true;
+      saveState();
+      renderChapters();
+    }
+
+    function renderChapters() {
+      const subj = state.currentChapSubj || '普通化學';
+      const list = CHAPTERS[subj] || [];
+      const doneCount = list.filter(c => state.chapterDone[c.id]).length;
+      const pct = list.length ? Math.round(doneCount / list.length * 100) : 0;
+      const totalPages = list.reduce((s, c) => s + (c.pages || 0), 0);
+      const donePages = list.filter(c => state.chapterDone[c.id]).reduce((s, c) => s + (c.pages || 0), 0);
+      const next = getNextUndoneChapter(subj);
+
+      document.getElementById('chapListTitle').textContent = subj + ' 章節（依頁數權重）';
+      document.getElementById('chapStats').innerHTML = `
+        <div class="stat-card"><div class="stat-value">${doneCount}/${list.length}</div><div class="stat-label">已完成章節</div></div>
+        <div class="stat-card"><div class="stat-value">${donePages}/${totalPages}</div><div class="stat-label">已完成頁數</div></div>
+        <div class="stat-card"><div class="stat-value">${pct}%</div><div class="stat-label">完成率</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="stat-card"><div class="stat-value">${next ? (next.pages || 0) + '頁' : '—'}</div><div class="stat-label">下一優先章</div></div>
+      `;
+
+      document.getElementById('chapList').innerHTML = list.map(c => {
+        const done = !!state.chapterDone[c.id];
+        const isSub = c.name.startsWith('  ');
+        const weeks = suggestedWeeks(c.pages);
+        return `<div class="chap-item ${done ? 'done' : ''} ${isSub ? 'sub-chap' : ''}">
+          <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleChapter('${c.id}')">
+          <span class="chap-name">${escapeHtml(c.name)}</span>
+          <span class="badge badge-chap" style="margin-left:8px;">${c.pages || 0}頁 · 約${weeks}週</span>
+        </div>`;
+      }).join('');
+    }
+
+    // Seed this week + next week（依頁數優先：普化高頁數計算章、有機大章、生物大章）
+    function seedInitialPlans() {
+      // 若已有「含頁數」的新版排程則不重種；僅有舊版則清除舊系統任務後重種
+      const hasNew = state.tasks.some(t => t.note && t.note.includes('頁'));
+      if (hasNew) return;
+      state.tasks = state.tasks.filter(t => !(t.note && t.note.includes('系統排程')));
+
+      // 本週 12/14–12/20 工時40h，12/19–20上班 → 僅輕量
+      // 優先：普化 GC12 酸鹼鹽(89頁)、GC6 溶液(101頁)
+      state.tasks.push({ id: uid(), title: '普化 CHAP12 酸鹼鹽的計算（89頁）— 限時 2 題', subject: '普通化學', minutes: 20, date: '2026-12-18', note: '系統排程·本週輕量·GC12·89頁', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '快速回顧既有錯題', subject: '普通化學', minutes: 10, date: '2026-12-18', note: '系統排程·本週輕量', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '英文醫學短文 1 篇 + 單字', subject: '英文', minutes: 15, date: '2026-12-19', note: '系統排程·上班日輕量', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '普化 CHAP12 公式／單位與常見題型複習', subject: '普通化學', minutes: 15, date: '2026-12-20', note: '系統排程·上班日輕量·GC12', done: false, doneAt: null });
+
+      // 下週 12/21–12/27，休假 12/21、12/25；工時40h
+      // 休假日可多一點：開始啃高頁數章，但絕不一次趕完
+      state.tasks.push({ id: uid(), title: '普化 CHAP12 酸鹼鹽的計算（89頁）— 限時練習 25 分', subject: '普通化學', minutes: 25, date: '2026-12-21', note: '系統排程·休假日·GC12·建議3週消化', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '生物 CHAP02 細胞學（56頁）— 重點架構', subject: '生物', minutes: 30, date: '2026-12-21', note: '系統排程·休假日·BIO2·約2週', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '普化 CHAP06 溶液中的化學反應（101頁）— 1 小節或計算', subject: '普通化學', minutes: 20, date: '2026-12-22', note: '系統排程·上班日·GC6·建議3週', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '英文短文 1 篇', subject: '英文', minutes: 15, date: '2026-12-23', note: '系統排程·上班日', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '有機 CHAP0 基礎觀念（81頁）— 入門重點', subject: '有機化學', minutes: 20, date: '2026-12-24', note: '系統排程·上班日·OC0·約3週', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '普化 CHAP12 或 GC6 續讀 + 計算', subject: '普通化學', minutes: 30, date: '2026-12-25', note: '系統排程·休假日·高頁數優先', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '國文閱讀理解練習（短篇）', subject: '國文', minutes: 25, date: '2026-12-25', note: '系統排程·休假日', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '生物 CHAP07 分子生物（97頁）或 CHAP02 續', subject: '生物', minutes: 20, date: '2026-12-26', note: '系統排程·上班日·大章拆讀', done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '普化計算 1 題 + 艾賓豪斯複習', subject: '普通化學', minutes: 20, date: '2026-12-27', note: '系統排程·上班日', done: false, doneAt: null });
+
+      saveState();
+    }
+
+    function generateNextWeekPlan() {
+      const workHours = +document.getElementById('nextWeekWorkHours').value || 40;
+      const restRaw = document.getElementById('nextWeekRestDays').value || '';
+      state.nextWeekWorkHours = workHours;
+      state.nextWeekRestDays = restRaw;
+      saveState();
+
+      const now = new Date();
+      const day = now.getDay();
+      const daysToMon = day === 0 ? 1 : (8 - day);
+      const nextMon = new Date(now);
+      nextMon.setDate(now.getDate() + daysToMon);
+      nextMon.setHours(12,0,0,0);
+
+      const restSet = new Set();
+      restRaw.split(/[,，\s]+/).forEach(s => {
+        const m = s.trim().match(/(\d{1,2})[\/\-](\d{1,2})/);
+        if (m) restSet.add(`${+m[1]}/${+m[2]}`);
+      });
+
+      const nextSun = new Date(nextMon);
+      nextSun.setDate(nextMon.getDate() + 6);
+      state.tasks = state.tasks.filter(t => {
+        if (!(t.note && t.note.includes('系統排程'))) return true;
+        const d = new Date(t.date + 'T12:00:00');
+        return d < nextMon || d > nextSun;
+      });
+
+      const isHeavy = workHours >= 38;
+      // 依頁數優先挑下一章（頁數高＝越常考，需滾瓜爛熟，不可一次趕完）
+      const gc = getNextUndoneChapter('普通化學');
+      const oc = getNextUndoneChapter('有機化學');
+      const bio = getNextUndoneChapter('生物');
+      const gcLabel = gc ? `${gc.name}（${gc.pages}頁·約${suggestedWeeks(gc.pages)}週）` : '';
+      const ocLabel = oc ? `${oc.name}（${oc.pages}頁·約${suggestedWeeks(oc.pages)}週）` : '';
+      const bioLabel = bio ? `${bio.name}（${bio.pages}頁·約${suggestedWeeks(bio.pages)}週）` : '';
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(nextMon);
+        d.setDate(nextMon.getDate() + i);
+        const dateStr = d.toISOString().slice(0, 10);
+        const md = `${d.getMonth()+1}/${d.getDate()}`;
+        const isRest = restSet.has(md);
+
+        if (isRest) {
+          if (gc) state.tasks.push({ id: uid(), title: `普化 ${gcLabel} — 重點＋計算`, subject: '普通化學', minutes: isHeavy ? 30 : 35, date: dateStr, note: `系統排程·休假日·${gc.id}·高頁數拆讀`, done: false, doneAt: null });
+          if (bio) state.tasks.push({ id: uid(), title: `生物 ${bioLabel} — 架構/題目`, subject: '生物', minutes: 30, date: dateStr, note: `系統排程·休假日·${bio.id}`, done: false, doneAt: null });
+          if (i % 2 === 0 && oc) state.tasks.push({ id: uid(), title: `有機 ${ocLabel}`, subject: '有機化學', minutes: 25, date: dateStr, note: `系統排程·休假日·${oc.id}`, done: false, doneAt: null });
+        } else {
+          if (i % 3 === 0 && gc) {
+            state.tasks.push({ id: uid(), title: `普化 ${gc.name}（${gc.pages}頁）1–2 題或一小節`, subject: '普通化學', minutes: 15, date: dateStr, note: `系統排程·上班日·${gc.id}`, done: false, doneAt: null });
+          } else if (i % 3 === 1) {
+            state.tasks.push({ id: uid(), title: '英文短文 1 篇或單字', subject: '英文', minutes: 15, date: dateStr, note: '系統排程·上班日', done: false, doneAt: null });
+          } else if (bio) {
+            state.tasks.push({ id: uid(), title: `生物 ${bio.name}（${bio.pages}頁）輕量`, subject: '生物', minutes: 15, date: dateStr, note: `系統排程·上班日·${bio.id}`, done: false, doneAt: null });
+          } else {
+            state.tasks.push({ id: uid(), title: '錯題快速回顧', subject: '普通化學', minutes: 10, date: dateStr, note: '系統排程·上班日', done: false, doneAt: null });
+          }
+        }
+      }
+
+      state.lastAutoSchedule = todayStr();
+      saveState();
+      renderWeek();
+      alert(`已依工時 ${workHours} 小時、休假「${restRaw || '無'}」產生下週進度。\n任務已依「頁數越高越優先」安排，大章會拆多週，不會三天趕完。`);
+    }
+
+    function checkSundayAutoSchedule() {
+      const now = new Date();
+      if (now.getDay() !== 0 || now.getHours() < 19) return;
+      if (state.lastAutoSchedule === todayStr()) return;
+      document.getElementById('nextWeekWorkHours').value = state.nextWeekWorkHours || 40;
+      document.getElementById('nextWeekRestDays').value = state.nextWeekRestDays || '';
+      generateNextWeekPlan();
+    }
+
+    // Tasks CRUD
+    function openTaskModal(id) {
+      document.getElementById('taskEditId').value = id || '';
+      document.getElementById('taskModalTitle').textContent = id ? '編輯任務' : '新增任務';
+      if (id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (t) {
+          document.getElementById('taskTitle').value = t.title;
+          document.getElementById('taskSubj').value = t.subject;
+          document.getElementById('taskMin').value = t.minutes;
+          document.getElementById('taskDate').value = t.date;
+          document.getElementById('taskNote').value = t.note || '';
+        }
+      } else {
+        document.getElementById('taskTitle').value = '';
+        document.getElementById('taskSubj').value = '普通化學';
+        document.getElementById('taskMin').value = state.settings.defaultMin || 25;
+        document.getElementById('taskDate').value = todayStr();
+        document.getElementById('taskNote').value = '';
+      }
+      document.getElementById('taskModal').classList.add('show');
+    }
+    function saveTask() {
+      const id = document.getElementById('taskEditId').value;
+      const title = document.getElementById('taskTitle').value.trim();
+      if (!title) return alert('請輸入任務名稱');
+      const data = {
+        id: id || uid(), title,
+        subject: document.getElementById('taskSubj').value,
+        minutes: +document.getElementById('taskMin').value || 25,
+        date: document.getElementById('taskDate').value || todayStr(),
+        note: document.getElementById('taskNote').value.trim(),
+        done: false, doneAt: null
+      };
+      if (id) {
+        const idx = state.tasks.findIndex(t => t.id === id);
+        if (idx >= 0) { data.done = state.tasks[idx].done; data.doneAt = state.tasks[idx].doneAt; state.tasks[idx] = data; }
+      } else state.tasks.push(data);
+      saveState(); closeModal('taskModal'); renderWeek();
+    }
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      t.doneAt = t.done ? todayStr() : null;
+      if (t.done) state.sessions.push({ date: todayStr(), minutes: t.minutes, subject: t.subject });
+      saveState(); renderWeek();
+    }
+    function deleteTask(id) {
+      if (!confirm('確定刪除此任務？')) return;
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState(); renderWeek();
+    }
+    function filterTasks(f) { state.taskFilter = f; renderWeek(); }
+
+    function generateWeekPlan() {
+      const gc = getNextUndoneChapter('普通化學');
+      const oc = getNextUndoneChapter('有機化學');
+      const bio = getNextUndoneChapter('生物');
+      const base = todayStr();
+      if (gc) state.tasks.push({ id: uid(), title: `普化 ${gc.name} 練習`, subject: '普通化學', minutes: 30, date: base, note: `依章節建議·${gc.id}`, done: false, doneAt: null });
+      if (bio) state.tasks.push({ id: uid(), title: `生物 ${bio.name}`, subject: '生物', minutes: 25, date: addDays(base, 1), note: `依章節建議·${bio.id}`, done: false, doneAt: null });
+      if (oc) state.tasks.push({ id: uid(), title: `有機 ${oc.name}`, subject: '有機化學', minutes: 25, date: addDays(base, 1), note: `依章節建議·${oc.id}`, done: false, doneAt: null });
+      state.tasks.push({ id: uid(), title: '英文醫學短文 + 單字', subject: '英文', minutes: 20, date: addDays(base, 2), note: '依章節建議', done: false, doneAt: null });
+      saveState(); renderWeek();
+      alert('已依目前未完成章節產生建議任務。');
+    }
+
+    function renderWeek() {
+      document.getElementById('weekRange').textContent = '本週 ' + getWeekRange();
+      document.getElementById('weeklyGoalHours').value = state.settings.weeklyGoal || 6;
+      document.getElementById('nextWeekWorkHours').value = state.nextWeekWorkHours || 40;
+      document.getElementById('nextWeekRestDays').value = state.nextWeekRestDays || '12/21,12/25';
+
+      const weekTasks = state.tasks.filter(t => isThisWeek(t.date) && state.activeSubjects.includes(t.subject));
+      const doneTasks = weekTasks.filter(t => t.done);
+      const totalMin = doneTasks.reduce((s, t) => s + t.minutes, 0);
+      const goalMin = (state.settings.weeklyGoal || 6) * 60;
+      const pct = goalMin ? Math.min(100, Math.round(totalMin / goalMin * 100)) : 0;
+
+      document.getElementById('weekStats').innerHTML = `
+        <div class="stat-card"><div class="stat-value">${doneTasks.length}/${weekTasks.length}</div><div class="stat-label">完成任務</div></div>
+        <div class="stat-card"><div class="stat-value">${(totalMin/60).toFixed(1)}</div><div class="stat-label">已完成時數</div></div>
+        <div class="stat-card"><div class="stat-value">${state.settings.weeklyGoal || 6}</div><div class="stat-label">目標時數</div></div>
+        <div class="stat-card"><div class="stat-value">${pct}%</div><div class="stat-label">進度</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>
+      `;
+
+      const tipEl = document.getElementById('adaptiveTip');
+      const nextGC = getNextUndoneChapter('普通化學');
+      if (nextGC) {
+        tipEl.style.display = 'block';
+        tipEl.textContent = `💡 目前普化優先章節：${nextGC.name}。完成後可在「章節進度」勾選，下週排程會自動往後推。`;
+      } else tipEl.style.display = 'none';
+
+      let list = weekTasks;
+      if (state.taskFilter === 'pending') list = list.filter(t => !t.done);
+      if (state.taskFilter === 'done') list = list.filter(t => t.done);
+      list.sort((a,b) => a.date.localeCompare(b.date) || (a.done - b.done));
+
+      const container = document.getElementById('taskList');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty"><div class="icon">📋</div>本週尚無任務。</div>`;
+        return;
+      }
+      container.innerHTML = list.map(t => `
+        <div class="task-item">
+          <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')">
+          <div class="task-content">
+            <div class="task-title ${t.done ? 'done' : ''}">${escapeHtml(t.title)}</div>
+            <div class="task-meta">
+              <span class="subject-tag ${subjectClass(t.subject)}" style="cursor:default;">${t.subject}</span>
+              <span>${t.minutes} 分鐘</span>
+              <span>${t.date}</span>
+              ${t.note ? `<span class="badge ${t.note.includes('休假') ? 'badge-rest' : t.note.includes('上班') ? 'badge-work' : 'badge-chap'}">${escapeHtml(t.note)}</span>` : ''}
+            </div>
+          </div>
+          <div class="task-actions">
+            <button class="btn btn-sm" onclick="openTaskModal('${t.id}')">編輯</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">刪</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Timer & Chem
+    let timerSeconds = 25 * 60, timerInterval = null, timerRunning = false;
+    function setTimer(min) { if (timerRunning) return; timerSeconds = min * 60; updateTimerDisplay(); }
+    function updateTimerDisplay() {
+      const m = Math.floor(timerSeconds / 60), s = timerSeconds % 60;
+      document.getElementById('timerDisplay').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    function toggleTimer() {
+      if (timerRunning) { clearInterval(timerInterval); timerRunning = false; document.getElementById('timerBtn').textContent = '開始'; }
+      else {
+        timerRunning = true; document.getElementById('timerBtn').textContent = '暫停';
+        timerInterval = setInterval(() => {
+          if (timerSeconds <= 0) { clearInterval(timerInterval); timerRunning = false; document.getElementById('timerBtn').textContent = '開始'; alert('時間到！'); return; }
+          timerSeconds--; updateTimerDisplay();
+        }, 1000);
+      }
+    }
+    function resetTimer() { clearInterval(timerInterval); timerRunning = false; timerSeconds = 25 * 60; document.getElementById('timerBtn').textContent = '開始'; updateTimerDisplay(); }
+    function nextChemQuestion() { state.chemIndex = (state.chemIndex + 1) % chemQuestions.length; saveState(); showChemQ(); }
+    function showChemQ() {
+      const q = chemQuestions[state.chemIndex];
+      document.getElementById('chemQuestion').textContent = `【第 ${state.chemIndex + 1} 題｜${q.chap || ''}】\n${q.q}`;
+      document.getElementById('chemAnswer').value = '';
+      document.getElementById('chemFeedback').innerHTML = '';
+    }
+    function checkChemAnswer() {
+      const q = chemQuestions[state.chemIndex];
+      const user = document.getElementById('chemAnswer').value.trim();
+      const fb = document.getElementById('chemFeedback');
+      if (!user) { fb.innerHTML = '<span style="color:var(--orange)">請先輸入答案</span>'; return; }
+      fb.innerHTML = `<div><strong>參考答案：</strong>${escapeHtml(q.ans)}</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">請自行比對。錯誤建議加入錯題本。</div>
+        <button class="btn btn-sm" style="margin-top:8px;" onclick="addChemError()">記錄為錯題</button>`;
+    }
+    function showChemSolution() {
+      const q = chemQuestions[state.chemIndex];
+      document.getElementById('chemFeedback').innerHTML = `<div style="white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:6px;font-size:13px;"><strong>詳解：</strong>\n${escapeHtml(q.sol)}</div>`;
+    }
+    function addChemError() {
+      const q = chemQuestions[state.chemIndex];
+      state.errors.unshift({ id: uid(), subject: '普通化學', cause: '計算錯誤', note: q.q.slice(0, 80) + '…', solution: q.sol.slice(0, 100), date: todayStr() });
+      saveState(); alert('已加入錯題本');
+    }
+    function nextReading() { state.readingIndex = (state.readingIndex + 1) % readings.length; saveState(); renderReading(); }
+    function renderReading() {
+      const r = readings[state.readingIndex];
+      document.getElementById('readingArea').innerHTML = `<div class="reading-card"><div class="reading-title">${escapeHtml(r.title)}</div><div class="reading-body">${escapeHtml(r.body)}</div><div class="reading-meta">重點字彙：${escapeHtml(r.vocab)}</div></div>`;
+    }
+    function addQuickError() {
+      const note = document.getElementById('quickErrNote').value.trim();
+      if (!note) return alert('請填寫題目摘要');
+      state.errors.unshift({ id: uid(), subject: document.getElementById('quickErrSubj').value, cause: document.getElementById('quickErrCause').value, note, solution: '', date: todayStr() });
+      document.getElementById('quickErrNote').value = '';
+      saveState(); alert('已加入錯題本');
+    }
+    function renderToday() { showChemQ(); renderReading(); }
+
+    // Reviews
+    function openReviewModal() {
+      document.getElementById('reviewTitle').value = '';
+      document.getElementById('reviewSubj').value = '普通化學';
+      document.getElementById('reviewStart').value = todayStr();
+      document.getElementById('reviewModal').classList.add('show');
+    }
+    function saveReview() {
+      const title = document.getElementById('reviewTitle').value.trim();
+      if (!title) return alert('請輸入標題');
+      const start = document.getElementById('reviewStart').value || todayStr();
+      state.reviews.push({ id: uid(), title, subject: document.getElementById('reviewSubj').value, startDate: start, stage: 0, nextDate: addDays(start, INTERVALS[0]), history: [] });
+      saveState(); closeModal('reviewModal'); renderReviews();
+    }
+    function markReviewed(id) {
+      const r = state.reviews.find(x => x.id === id);
+      if (!r) return;
+      r.history.push(todayStr());
+      r.stage = Math.min(r.stage + 1, INTERVALS.length - 1);
+      r.nextDate = addDays(todayStr(), INTERVALS[r.stage]);
+      saveState(); renderReviews();
+    }
+    function deleteReview(id) {
+      if (!confirm('刪除此複習項目？')) return;
+      state.reviews = state.reviews.filter(r => r.id !== id);
+      saveState(); renderReviews();
+    }
+    function renderReviews() {
+      const today = todayStr();
+      const active = state.reviews.filter(r => state.activeSubjects.includes(r.subject));
+      const due = active.filter(r => r.nextDate <= today).sort((a,b) => a.nextDate.localeCompare(b.nextDate));
+      const upcoming = active.filter(r => r.nextDate > today).sort((a,b) => a.nextDate.localeCompare(b.nextDate)).slice(0, 15);
+      const renderItem = (r, isDue) => `
+        <div class="task-item">
+          <div class="task-content">
+            <div class="task-title">${escapeHtml(r.title)}</div>
+            <div class="task-meta">
+              <span class="subject-tag ${subjectClass(r.subject)}" style="cursor:default;">${r.subject}</span>
+              <span class="badge ${isDue ? 'badge-due' : 'badge-soon'}">${isDue ? '今日到期' : r.nextDate}</span>
+              <span>階段 ${r.stage + 1}/${INTERVALS.length}</span>
+            </div>
+          </div>
+          <div class="task-actions" style="opacity:1;">
+            <button class="btn btn-sm btn-primary" onclick="markReviewed('${r.id}')">已複習</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteReview('${r.id}')">刪</button>
+          </div>
+        </div>`;
+      document.getElementById('reviewDueList').innerHTML = due.length ? due.map(r => renderItem(r, true)).join('') : '<div class="empty">今日沒有到期複習項目 🎉</div>';
+      document.getElementById('reviewUpcomingList').innerHTML = upcoming.length ? upcoming.map(r => renderItem(r, false)).join('') : '<div class="empty">尚無排程中的複習項目</div>';
+    }
+
+    // Errors
+    function openErrorModal() {
+      document.getElementById('errSubj').value = '普通化學';
+      document.getElementById('errCause').value = '計算錯誤';
+      document.getElementById('errNote').value = '';
+      document.getElementById('errSolution').value = '';
+      document.getElementById('errorModal').classList.add('show');
+    }
+    function saveError() {
+      const note = document.getElementById('errNote').value.trim();
+      if (!note) return alert('請填寫題目摘要');
+      state.errors.unshift({ id: uid(), subject: document.getElementById('errSubj').value, cause: document.getElementById('errCause').value, note, solution: document.getElementById('errSolution').value.trim(), date: todayStr() });
+      saveState(); closeModal('errorModal'); renderErrors();
+    }
+    function deleteError(id) {
+      if (!confirm('刪除此錯題紀錄？')) return;
+      state.errors = state.errors.filter(e => e.id !== id);
+      saveState(); renderErrors();
+    }
+    function renderErrors() {
+      const subj = document.getElementById('errFilterSubj').value;
+      const cause = document.getElementById('errFilterCause').value;
+      const q = (document.getElementById('errSearch').value || '').toLowerCase();
+      let list = state.errors.filter(e => state.activeSubjects.includes(e.subject));
+      if (subj) list = list.filter(e => e.subject === subj);
+      if (cause) list = list.filter(e => e.cause === cause);
+      if (q) list = list.filter(e => (e.note + e.solution + e.cause).toLowerCase().includes(q));
+      const container = document.getElementById('errorList');
+      if (list.length === 0) { container.innerHTML = '<div class="empty"><div class="icon">📝</div>尚無符合條件的錯題</div>'; return; }
+      container.innerHTML = `<table><thead><tr><th>日期</th><th>學科</th><th>錯因</th><th>摘要</th><th></th></tr></thead><tbody>
+        ${list.map(e => `<tr><td>${e.date}</td><td><span class="subject-tag ${subjectClass(e.subject)}" style="cursor:default;">${e.subject}</span></td><td>${e.cause}</td>
+        <td style="max-width:280px;">${escapeHtml(e.note)}${e.solution ? '<div style="font-size:12px;color:var(--text-secondary);">解：' + escapeHtml(e.solution.slice(0,60)) + '</div>' : ''}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteError('${e.id}')">刪</button></td></tr>`).join('')}
+      </tbody></table>`;
+    }
+    function exportErrors() {
+      const rows = [['日期','學科','錯因','摘要','解法筆記']];
+      state.errors.forEach(e => rows.push([e.date, e.subject, e.cause, e.note, e.solution || '']));
+      const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `錯題本_${todayStr()}.csv`; a.click();
+    }
+
+    // Weakness
+    function calcWeakness() {
+      const scores = {}; SUBJECTS.forEach(s => scores[s] = 0);
+      state.errors.forEach(e => {
+        scores[e.subject] = (scores[e.subject] || 0) + 3;
+        if (e.cause === '計算錯誤' || e.cause === '公式記錯') scores[e.subject] += 2;
+        if (e.subject === '普通化學') scores[e.subject] += 1;
+      });
+      state.tasks.filter(t => isThisWeek(t.date) && !t.done).forEach(t => { scores[t.subject] = (scores[t.subject] || 0) + 1; });
+      // unfinished priority chapters boost
+      ['普通化學','有機化學','生物'].forEach(subj => {
+        const next = getNextUndoneChapter(subj);
+        if (next) scores[subj] += 1;
+      });
+      return scores;
+    }
+    function renderWeak() {
+      const scores = calcWeakness();
+      const max = Math.max(...Object.values(scores), 1);
+      document.getElementById('weakStats').innerHTML = `
+        <div class="stat-card"><div class="stat-value">${state.errors.length}</div><div class="stat-label">累計錯題</div></div>
+        <div class="stat-card"><div class="stat-value">${state.errors.filter(e => e.subject === '普通化學').length}</div><div class="stat-label">普化錯題</div></div>
+        <div class="stat-card"><div class="stat-value">${Object.values(scores).reduce((a,b)=>a+b,0)}</div><div class="stat-label">弱點總分</div></div>
+      `;
+      document.getElementById('weakList').innerHTML = SUBJECTS.map(s => {
+        const sc = scores[s] || 0;
+        const pct = Math.round(sc / max * 100);
+        const color = sc >= max * 0.7 ? 'var(--red)' : sc >= max * 0.4 ? 'var(--orange)' : 'var(--green)';
+        return `<div class="weak-item"><span style="width:70px;font-size:13px;">${s}</span><div class="weak-bar"><div class="weak-fill" style="width:${pct}%;background:${color};"></div></div><span style="width:30px;text-align:right;font-weight:600;">${sc}</span></div>`;
+      }).join('');
+      const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+      const nextGC = getNextUndoneChapter('普通化學');
+      let html = '<ul style="padding-left:18px;font-size:14px;line-height:1.8;">';
+      if (sorted[0][1] === 0) html += '<li>目前資料不足，多練習並記錄錯題後會更準確。</li>';
+      else {
+        html += `<li><strong>優先加強：${sorted[0][0]}</strong>。</li>`;
+        if (nextGC) html += `<li>普化下一章建議：${nextGC.name}</li>`;
+        html += '<li>普通化學計算題維持每週至少 2–3 次限時練習。</li>';
+      }
+      html += '</ul>';
+      document.getElementById('weakSuggestions').innerHTML = html;
+    }
+    function recalcWeakness() { renderWeak(); alert('已重新計算'); }
+
+    // Settings
+    function saveSettings() {
+      state.settings.minHours = +document.getElementById('minHours').value || 4;
+      state.settings.maxHours = +document.getElementById('maxHours').value || 12;
+      state.settings.defaultMin = +document.getElementById('defaultTaskMin').value || 25;
+      state.settings.weeklyGoal = +document.getElementById('weeklyGoalHours').value || 6;
+      saveState(); alert('設定已儲存'); renderWeek();
+    }
+    document.getElementById('weeklyGoalHours').addEventListener('change', () => {
+      state.settings.weeklyGoal = +document.getElementById('weeklyGoalHours').value || 6;
+      saveState(); renderWeek();
+    });
+    function exportAllData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `後中醫讀書資料_${todayStr()}.json`; a.click();
+    }
+    function importAllData() { document.getElementById('importFile').click(); }
+    function handleImport(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.tasks) state.tasks = data.tasks;
+          if (data.reviews) state.reviews = data.reviews;
+          if (data.errors) state.errors = data.errors;
+          if (data.sessions) state.sessions = data.sessions;
+          if (data.settings) state.settings = { ...state.settings, ...data.settings };
+          if (data.chapterDone) state.chapterDone = data.chapterDone;
+          saveState(); renderWeek(); alert('匯入成功');
+        } catch (err) { alert('匯入失敗'); }
+      };
+      reader.readAsText(file);
+    }
+    function clearAllData() {
+      if (!confirm('確定清除所有本機資料？')) return;
+      if (!confirm('再次確認。')) return;
+      localStorage.removeItem('tcmStudyTracker');
+      location.reload();
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+    document.querySelectorAll('.modal-overlay').forEach(ov => {
+      ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('show'); });
+    });
+
+    // Init
+    loadState();
+    document.getElementById('minHours').value = state.settings.minHours || 4;
+    document.getElementById('maxHours').value = state.settings.maxHours || 12;
+    document.getElementById('defaultTaskMin').value = state.settings.defaultMin || 25;
+    document.getElementById('weeklyGoalHours').value = state.settings.weeklyGoal || 6;
+    seedInitialPlans();
+    renderWeek();
+    updateTimerDisplay();
+    checkSundayAutoSchedule();
+    setInterval(checkSundayAutoSchedule, 30 * 60 * 1000);
+  </script>
+</body>
+</html>
