@@ -230,17 +230,26 @@
         <div class="page-header">
           <div>
             <div class="page-title">今日練習</div>
-            <div class="page-sub">先作答 → 標記確定／猜測 → 再看解析 · 錯題自動排入艾賓豪斯複習</div>
+            <div class="page-sub">先選科別 → 作答 → 確定／猜測 → 再看解析 · 作答紀錄永久保留</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="generateDailyPractice(true)">產生／更新今日題組</button>
             <button class="btn" onclick="renderQuizList()">重新整理</button>
           </div>
         </div>
-        <div class="tip" style="margin-bottom:16px;">
-          每日約晚間 8 點可自動依本週進度出題；未作答題會保留。普化／有機 1–3 題（基礎章優先）、生物 5–10 題、國文 3 題、英文每週三次閱讀。
+        <div class="tip" style="margin-bottom:12px;">
+          國文：週二／四／六＝文言文一篇＋4題（作答後才給逐句解析與翻譯）。英文：週一／三／五＝醫學短文＋3題；其餘日＝例句單字。過往未作答會保留，已作答紀錄不會因更新網站而清空。
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;" id="quizSubjTabs">
+          <button class="btn btn-sm btn-primary" data-qs="全部" onclick="setQuizSubj('全部')">全部</button>
+          <button class="btn btn-sm" data-qs="普通化學" onclick="setQuizSubj('普通化學')">普化</button>
+          <button class="btn btn-sm" data-qs="有機化學" onclick="setQuizSubj('有機化學')">有機</button>
+          <button class="btn btn-sm" data-qs="生物" onclick="setQuizSubj('生物')">生物</button>
+          <button class="btn btn-sm" data-qs="國文" onclick="setQuizSubj('國文')">國文</button>
+          <button class="btn btn-sm" data-qs="英文" onclick="setQuizSubj('英文')">英文</button>
         </div>
         <div id="quizSummary" class="stats-grid" style="margin-bottom:16px;"></div>
+        <div id="passageArea"></div>
         <div id="quizList"></div>
         <div class="card" style="margin-top:16px;">
           <div class="card-header"><div class="card-title">🧮 普通化學計算 · 限時（選用）</div></div>
@@ -284,6 +293,8 @@
           <div class="chap-tab active" data-subj="普通化學">普通化學</div>
           <div class="chap-tab" data-subj="有機化學">有機化學</div>
           <div class="chap-tab" data-subj="生物">生物</div>
+          <div class="chap-tab" data-subj="國文">國文</div>
+          <div class="chap-tab" data-subj="英文">英文</div>
         </div>
         <div class="stats-grid" id="chapStats"></div>
         <div class="card">
@@ -293,8 +304,15 @@
           </div>
           <div id="chapList"></div>
         </div>
+        <div class="card" id="vocabCard" style="display:none;margin-top:12px;">
+          <div class="card-header">
+            <div class="card-title" id="vocabTitle">單字／詞彙本</div>
+            <button class="btn btn-sm btn-primary" onclick="openAddVocab()">新增詞彙</button>
+          </div>
+          <div id="vocabList"></div>
+        </div>
         <div class="tip-box">
-          依最新頁數權重：頁數越高＝越常考、需滾瓜爛熟、分配更多週（約每25–30頁一週）。大章（如有機CHAP10 180頁、普化CHAP02 126頁、生物CHAP07 97頁）絕不會三天趕完。優先順序已內建於系統，可在此勾選完成進度。
+          國文／英文可在此追蹤講義單元，並把短文難詞加入「國文單字」「英語單字」背誦。普化／有機／生物仍依頁數權重排程。
         </div>
       </div>
 
@@ -590,8 +608,77 @@
         { id: 'BIO11-4', name: '  11-4 真菌學', pages: 13 },
         { id: 'BIO11-5', name: '  11-5 植物學（含植物生理）', pages: 68 },
         { id: 'BIO11-6', name: '  11-6 動物分類學', pages: 13 }
+      ],
+      '國文': [
+        { id: 'CH1', name: '第1單元 經學 · 詩經', pages: 37 },
+        { id: 'CH2', name: '第1單元 經學 · 易經', pages: 15 },
+        { id: 'CH3', name: '第1單元 經學 · 左傳', pages: 45 },
+        { id: 'CH4', name: '第1單元 經學 · 禮記選', pages: 49 },
+        { id: 'CH5', name: '第2單元 史學選', pages: 95 },
+        { id: 'CH6', name: '第3單元 子學 · 漢書藝文志諸子略序', pages: 41 },
+        { id: 'CH7', name: '第3單元 子學 · 管子牧民', pages: 13 },
+        { id: 'CH8', name: '第3單元 子學 · 莊子秋水', pages: 19 },
+        { id: 'CH9', name: '第3單元 子學 · 養生主', pages: 51 },
+        { id: 'CH10', name: '第3單元 子學 · 定法', pages: 23 },
+        { id: 'CH11', name: '第3單元 子學 · 天論', pages: 23 },
+        { id: 'CH12', name: '第3單元 子學 · 西銘', pages: 9 },
+        { id: 'CH13', name: '第4單元 文學 · 楚辭', pages: 30 },
+        { id: 'CH14', name: '第4單元 文學 · 歸去來辭', pages: 29 },
+        { id: 'CH15', name: '第4單元 文學 · 秋聲賦', pages: 27 },
+        { id: 'CH16', name: '第4單元 文學 · 樂府、古詩', pages: 33 },
+        { id: 'CH17', name: '第4單元 文學 · 近體詩選', pages: 39 },
+        { id: 'CH18', name: '第4單元 文學 · 詞選', pages: 12 },
+        { id: 'CH19', name: '第4單元 文學 · 曲選／雜記／醫古文等', pages: 95 },
+        { id: 'CH20', name: '第5單元 應用文', pages: 18 },
+        { id: 'CH21', name: '第6單元 各式題型彙整', pages: 28 }
+      ],
+      '英文': [
+        { id: 'EN1', name: '生命科學／醫學短文閱讀', pages: 0 },
+        { id: 'EN2', name: '實用醫學字彙', pages: 0 },
+        { id: 'EN3', name: '閱讀理解與推論', pages: 0 },
+        { id: 'EN4', name: '例句與單字測驗', pages: 0 }
       ]
     };
+
+    // 文言文／英文篇章題組（作答後才顯示解析與翻譯）
+    const PASSAGES = {
+      chi_yangshengzhu: {
+        id: 'chi_yangshengzhu', subject: '國文', chap: 'CH9', title: '莊子 · 養生主（節錄）',
+        text: '吾生也有涯，而知也無涯。以有涯隨無涯，殆已；已而為知者，殆而已矣。為善無近名，為惡無近刑。緣督以為經，可以保身，可以全生，可以養親，可以盡年。\n\n庖丁為文惠君解牛，手之所觸，肩之所倚，足之所履，膝之所踦，砉然嚮然，奏刀騞然，莫不中音。合於《桑林》之舞，乃中《經首》之會。文惠君曰：「譆，善哉！技蓋至此乎？」庖丁釋刀對曰：「臣之所好者道也，進乎技矣。始臣之解牛之時，所見無非牛者。三年之後，未嘗見全牛也。方今之時，臣以神遇而不以目視，官知止而神欲行。依乎天理，批大郤，導大窾，因其固然。技經肯綮之未嘗，而況大軱乎！」',
+        translation: '我的生命有限，而知識無限。用有限的生命去追求無限的知識，會疲困殆盡；明明知道如此還要一味求知，就更加危險了。做善事不求名聲，做可能受責的事避免刑罰。順著自然的中道行事，可以保全身體、保全天性、奉養父母、享盡天年。\n\n庖丁替文惠君剖牛，手觸、肩靠、足踩、膝抵，刀聲砉然、騞然，都合於音律，像《桑林》之舞、像《經首》之樂章。文惠君讚嘆技術高超。庖丁放下刀說：我所追求的是「道」，已超過技術。剛開始解牛時，眼中只是整頭牛；三年後已不見完整的牛。現在我用「神」去接觸，不必靠眼睛；感官停住，心神運行。依循天理，剖開空隙、導入骨節空間，順著本來結構。連筋脈糾結處都不碰，何況大骨頭！',
+        lineNotes: '「有涯／無涯」：有限與無限。\n「殆」：危險、疲困。\n「緣督以為經」：順著中道作為常法。\n「批大郤，導大窾」：擊入大縫、導入骨節空隙。\n「肯綮」：筋骨結合處；「大軱」：大骨。\n主旨：養生在於順自然、避名刑，如庖丁解牛般「依乎天理」。',
+        questions: [
+          { q: '「以有涯隨無涯，殆已」意思最接近？', opts: ['A. 生命有限仍應窮盡知識', 'B. 用有限生命追逐無限知識會危殆', 'C. 知識比生命更重要', 'D. 人應放棄一切求知'], ans: 1, explain: '有涯＝有限生命；無涯＝無限知；隨＝追逐；殆＝危殆。' },
+          { q: '「緣督以為經」的「督」在此文脈最接近？', opts: ['A. 監督官員', 'B. 中醫督脈／中道', 'C. 懲罰', 'D. 開頭'], ans: 1, explain: '督有中、正之意，文中指順著自然中道作為常法。' },
+          { q: '庖丁「未嘗見全牛」表示？', opts: ['A. 牛已被殺光', 'B. 技巧純熟，所見為結構空隙而非整牛', 'C. 眼睛有疾病', 'D. 只解半邊'], ans: 1, explain: '三年後心中掌握結構，眼中不再是「整頭牛」的阻礙。' },
+          { q: '本文主旨與後中常考的養生觀，最接近？', opts: ['A. 強求功名以立身', 'B. 順自然、避刑名以保身全生', 'C. 以刑罰約束惡行', 'D. 知識越多越好'], ans: 1, explain: '開頭即提出保身、全生、養親、盡年；解牛喻「依乎天理」。' }
+        ]
+      },
+      eng_inflammation: {
+        id: 'eng_inflammation', subject: '英文', chap: 'EN1', title: 'Medical English: Inflammation',
+        text: 'Inflammation is a protective response of the body to injury or infection. It involves immune cells, blood vessels, and molecular mediators. The classic signs include redness, heat, swelling, and pain. Acute inflammation helps eliminate the initial cause of cell injury and clear out damaged tissue, paving the way for repair.\n\nHowever, when inflammation becomes chronic, it may contribute to diseases such as arthritis, asthma, and even atherosclerosis. Physicians distinguish between local and systemic inflammation. Laboratory markers such as C-reactive protein (CRP) and erythrocyte sedimentation rate (ESR) are often used to monitor inflammatory activity.\n\nAnti-inflammatory strategies range from rest and ice for minor injuries to nonsteroidal anti-inflammatory drugs (NSAIDs) and, in autoimmune conditions, immunosuppressants. Understanding the balance between beneficial and harmful inflammation is essential in clinical practice.',
+        translation: '發炎是身體對損傷或感染的保護性反應，涉及免疫細胞、血管與分子介質。典型徵象包括紅、熱、腫、痛。急性發炎有助於清除損傷原因與壞死組織，為修復鋪路。\n\n然而當發炎轉為慢性，可能參與關節炎、氣喘甚至動脈粥樣硬化等疾病。醫師會區分局部與全身性發炎。實驗室指標如 C 反應蛋白（CRP）、血球沉降速率（ESR）常用來監測發炎活性。\n\n抗發炎策略從輕傷的休息與冰敷，到非類固醇抗發炎藥（NSAIDs），以及自體免疫疾病的免疫抑制劑。在臨床實務中，理解「有益與有害發炎」之間的平衡非常重要。',
+        lineNotes: 'protective response：保護性反應\nmediators：介質\nchronic：慢性\narthritis / asthma / atherosclerosis：關節炎／氣喘／動脈粥樣硬化\nCRP / ESR：常用發炎指標\nNSAIDs：非類固醇抗發炎藥\nimmunosuppressants：免疫抑制劑',
+        questions: [
+          { q: 'According to the passage, acute inflammation mainly helps to:', opts: ['A. cause atherosclerosis', 'B. eliminate injury causes and clear damaged tissue', 'C. replace the immune system', 'D. increase chronic pain only'], ans: 1, explain: '文中：Acute inflammation helps eliminate the initial cause… and clear out damaged tissue.' },
+          { q: 'CRP and ESR in the text are described as:', opts: ['A. types of bacteria', 'B. laboratory markers of inflammatory activity', 'C. names of NSAIDs', 'D. surgical procedures'], ans: 1, explain: 'Laboratory markers such as CRP and ESR… monitor inflammatory activity.' },
+          { q: '“Chronic inflammation may contribute to arthritis” 意思最接近？', opts: ['A. 慢性發炎可能參與關節炎', 'B. 關節炎會立刻治好發炎', 'C. 發炎只存在於皮膚', 'D. 關節炎與發炎無關'], ans: 0, explain: 'contribute to＝促成／參與；chronic inflammation＝慢性發炎。' }
+        ],
+        vocab: [
+          { word: 'inflammation', meaning: '發炎' },
+          { word: 'mediator', meaning: '介質' },
+          { word: 'chronic', meaning: '慢性的' },
+          { word: 'atherosclerosis', meaning: '動脈粥樣硬化' },
+          { word: 'immunosuppressant', meaning: '免疫抑制劑' }
+        ]
+      }
+    };
+
+    const ENG_SENTENCES = [
+      { id: 'ES1', sentence: 'The patient presented with acute dyspnea and cyanosis.', q: 'dyspnea 最接近？', opts: ['A. 胸痛', 'B. 呼吸困難', 'C. 水腫', 'D. 出血'], ans: 1, explain: 'dyspnea＝呼吸困難；cyanosis＝發紺。presented with＝就診時表現。', vocab: [{ word: 'dyspnea', meaning: '呼吸困難' }, { word: 'cyanosis', meaning: '發紺' }] },
+      { id: 'ES2', sentence: 'Antibiotic resistance emerges under selective pressure.', q: 'selective pressure 在此最接近？', opts: ['A. 血壓', 'B. 選擇壓力（用藥下的篩選）', 'C. 手術壓力', 'D. 心理壓力'], ans: 1, explain: '抗藥性常在藥物造成的選擇壓力下浮現。', vocab: [{ word: 'resistance', meaning: '抗藥性／阻力' }, { word: 'selective pressure', meaning: '選擇壓力' }] },
+      { id: 'ES3', sentence: 'The prognosis depends on early diagnosis and adherence to therapy.', q: 'prognosis 意思？', opts: ['A. 診斷', 'B. 預後', 'C. 處方', 'D. 解剖'], ans: 1, explain: 'prognosis＝預後；adherence＝遵從醫囑。', vocab: [{ word: 'prognosis', meaning: '預後' }, { word: 'adherence', meaning: '遵從（醫囑）' }] }
+    ];
 
     // 優先清單（2026-12-18 更新）
     // 普化：先打前6章基礎（GC0–GC5），再進入計算核心
@@ -777,10 +864,14 @@
       nextWeekRestDays: '12/21,12/25',
       chapterDone: {},
       currentChapSubj: '普通化學',
-      quizzes: [], // { id, qid, subject, date, status:'pending'|'answered', choice, confidence, correct }
+      quizzes: [], // 保留所有作答紀錄
       lastDailyQuiz: null,
       kpSubject: '生物',
-      kpChap: 'BIO7'
+      kpChap: 'BIO7',
+      quizSubjFilter: '全部',
+      passagesDone: {}, // { passageId: { answered: true, choices: [] } }
+      engVocab: [], // { id, word, meaning, date, reviewDue }
+      chiVocab: []
     };
 
     const chemQuestions = [
@@ -817,7 +908,9 @@
         lastAutoSchedule: state.lastAutoSchedule, nextWeekWorkHours: state.nextWeekWorkHours,
         nextWeekRestDays: state.nextWeekRestDays, chapterDone: state.chapterDone,
         quizzes: state.quizzes, lastDailyQuiz: state.lastDailyQuiz,
-        kpSubject: state.kpSubject, kpChap: state.kpChap
+        kpSubject: state.kpSubject, kpChap: state.kpChap,
+        quizSubjFilter: state.quizSubjFilter, passagesDone: state.passagesDone,
+        engVocab: state.engVocab, chiVocab: state.chiVocab
       }));
     }
 
@@ -963,71 +1056,148 @@
       }
       return picked;
     }
+    function setQuizSubj(subj) {
+      state.quizSubjFilter = subj;
+      document.querySelectorAll('#quizSubjTabs .btn').forEach(b => {
+        b.classList.toggle('btn-primary', b.dataset.qs === subj);
+      });
+      saveState();
+      renderQuizList();
+    }
     function generateDailyPractice(force) {
       const today = todayStr();
+      // 永遠保留已作答；僅在 force 時重抽「今日未作答」
       if (!force && state.lastDailyQuiz === today) {
         renderQuizList();
         return;
       }
-      // 保留過往未作答
-      state.quizzes = state.quizzes.filter(x => x.status === 'pending' || x.date === today);
-      const existingToday = state.quizzes.filter(x => x.date === today);
-      if (!force && existingToday.length > 0) {
+      if (force) {
+        state.quizzes = state.quizzes.filter(x => !(x.date === today && x.status === 'pending' && !x.passageId));
+      } else if (state.quizzes.some(x => x.date === today)) {
         state.lastDailyQuiz = today;
         saveState();
         renderQuizList();
         return;
       }
-      if (force) {
-        // 強制更新：保留今日已作答，清掉今日未作答後重抽
-        state.quizzes = state.quizzes.filter(x => !(x.date === today && x.status === 'pending'));
-      }
       const add = (list) => {
         list.forEach(q => {
+          if (state.quizzes.some(x => x.qid === q.id && x.date === today)) return;
           state.quizzes.push({
             id: uid(), qid: q.id, subject: q.subject, chap: q.chap, date: today,
             status: 'pending', choice: null, confidence: null, correct: null
           });
         });
       };
-      // 普化 1–3（偏基礎）、有機 1–3、生物 5–10、國文 3；英文每週三（一、三、五）
       add(pickQuestions('普通化學', 2, ['GC0', 'GC1', 'GC2', 'GC3', 'GC4', 'GC5']));
       add(pickQuestions('有機化學', 2, ['OC0', 'OC1', 'OC2', 'OC3']));
       add(pickQuestions('生物', 7, ['BIO7']));
-      add(pickQuestions('國文', 3, null));
-      const dow = new Date().getDay(); // 0日
-      if ([1, 3, 5].includes(dow) || force) add(pickQuestions('英文', 2, null));
+      const dow = new Date().getDay(); // 0日 1一 …
+      // 國文：二四六 文言文篇；其餘可補選擇題
+      if ([2, 4, 6].includes(dow) || force) {
+        ensurePassageQuiz('chi_yangshengzhu', today);
+      } else {
+        add(pickQuestions('國文', 3, null));
+      }
+      // 英文：一三五 短文；二四六日 例句
+      if ([1, 3, 5].includes(dow) || (force && [1, 3, 5].includes(dow))) {
+        ensurePassageQuiz('eng_inflammation', today);
+      } else {
+        ensureEngSentenceQuiz(today);
+      }
       state.lastDailyQuiz = today;
       saveState();
       renderQuizList();
     }
+    function ensurePassageQuiz(passId, today) {
+      const p = PASSAGES[passId];
+      if (!p) return;
+      p.questions.forEach((qq, i) => {
+        const qid = passId + '_q' + i;
+        if (state.quizzes.some(x => x.qid === qid && x.date === today)) return;
+        state.quizzes.push({
+          id: uid(), qid, subject: p.subject, chap: p.chap, date: today,
+          status: 'pending', choice: null, confidence: null, correct: null,
+          passageId: passId, passQIndex: i
+        });
+      });
+    }
+    function ensureEngSentenceQuiz(today) {
+      const s = ENG_SENTENCES[Math.floor(Math.random() * ENG_SENTENCES.length)];
+      if (state.quizzes.some(x => x.qid === s.id && x.date === today)) return;
+      state.quizzes.push({
+        id: uid(), qid: s.id, subject: '英文', chap: 'EN4', date: today,
+        status: 'pending', choice: null, confidence: null, correct: null, engSentence: true
+      });
+    }
     function ensureDailyPractice() {
       const now = new Date();
       const today = todayStr();
-      // 晚間 8 點後或尚未有今日題組時產生
-      if (state.lastDailyQuiz !== today && (now.getHours() >= 20 || now.getHours() < 5)) {
-        generateDailyPractice(false);
-      } else if (!state.quizzes.some(x => x.date === today || x.status === 'pending')) {
+      if (state.lastDailyQuiz !== today && (now.getHours() >= 20 || now.getHours() < 5 || !state.quizzes.some(x => x.date === today))) {
         generateDailyPractice(false);
       }
     }
+    function getQuestionObj(item) {
+      if (item.passageId && item.passQIndex != null) {
+        const p = PASSAGES[item.passageId];
+        if (!p) return null;
+        const qq = p.questions[item.passQIndex];
+        return { q: qq.q, opts: qq.opts, ans: qq.ans, explain: qq.explain, chap: p.chap, subject: p.subject, passage: p };
+      }
+      if (item.engSentence) {
+        const s = ENG_SENTENCES.find(x => x.id === item.qid);
+        if (!s) return null;
+        return { q: s.sentence + '\n\n' + s.q, opts: s.opts, ans: s.ans, explain: s.explain, chap: 'EN4', subject: '英文', vocab: s.vocab };
+      }
+      return QUESTION_BANK.find(x => x.id === item.qid) || null;
+    }
     function renderQuizList() {
       ensureDailyPractice();
-      const pending = state.quizzes.filter(x => x.status === 'pending');
-      const answered = state.quizzes.filter(x => x.status === 'answered' && x.date === todayStr());
-      const allShow = pending.concat(answered).sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1));
+      const filter = state.quizSubjFilter || '全部';
+      document.querySelectorAll('#quizSubjTabs .btn').forEach(b => {
+        b.classList.toggle('btn-primary', b.dataset.qs === filter);
+      });
+      let list = state.quizzes.slice();
+      if (filter !== '全部') list = list.filter(x => x.subject === filter);
+      const pending = list.filter(x => x.status === 'pending');
+      const answeredToday = list.filter(x => x.status === 'answered' && x.date === todayStr());
+      const show = pending.concat(list.filter(x => x.status === 'answered')).filter((x, i, a) => a.findIndex(y => y.id === x.id) === i);
+      // 待作答在前
+      show.sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1));
       document.getElementById('quizSummary').innerHTML = `
-        <div class="stat-card"><div class="stat-value">${pending.length}</div><div class="stat-label">待作答（含過往）</div></div>
-        <div class="stat-card"><div class="stat-value">${answered.length}</div><div class="stat-label">今日已作答</div></div>
-        <div class="stat-card"><div class="stat-value">${answered.filter(x => x.correct).length}</div><div class="stat-label">今日答對</div></div>
+        <div class="stat-card"><div class="stat-value">${pending.length}</div><div class="stat-label">待作答</div></div>
+        <div class="stat-card"><div class="stat-value">${answeredToday.length}</div><div class="stat-label">今日已作答</div></div>
+        <div class="stat-card"><div class="stat-value">${answeredToday.filter(x => x.correct).length}</div><div class="stat-label">今日答對</div></div>
       `;
+      // 篇章區：若有未完成或今日篇章題
+      const passIds = [...new Set(show.filter(x => x.passageId).map(x => x.passageId))];
+      const pa = document.getElementById('passageArea');
+      pa.innerHTML = passIds.map(pid => {
+        const p = PASSAGES[pid];
+        if (!p) return '';
+        if (filter !== '全部' && p.subject !== filter) return '';
+        const items = show.filter(x => x.passageId === pid);
+        const allDone = items.every(x => x.status === 'answered');
+        let extra = '';
+        if (allDone) {
+          extra = `<div class="quiz-explain show"><b>原文翻譯</b><br>${escapeHtml(p.translation).replace(/\n/g, '<br>')}<br><br><b>逐句／重點解析</b><br>${escapeHtml(p.lineNotes).replace(/\n/g, '<br>')}</div>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+              ${(p.vocab || []).map(v => `<button class="btn btn-sm" onclick="addVocab('${p.subject === '英文' ? 'eng' : 'chi'}','${escapeHtml(v.word)}','${escapeHtml(v.meaning)}')">＋ ${escapeHtml(v.word)}</button>`).join('')}
+            </div>`;
+        } else {
+          extra = `<div class="tip">請先完成下列題目；全部提交後才顯示翻譯與逐句解析。</div>`;
+        }
+        return `<div class="card" style="margin-bottom:12px;"><div class="card-header"><div class="card-title">${escapeHtml(p.title)}</div>
+          <span class="badge badge-subj ${subjectClass(p.subject)}">${p.subject}</span></div>
+          <div class="quiz-q" style="white-space:pre-wrap;">${escapeHtml(p.text)}</div>${extra}</div>`;
+      }).join('');
       const box = document.getElementById('quizList');
-      if (!allShow.length) {
-        box.innerHTML = `<div class="card"><div class="empty">尚無題目。點「產生／更新今日題組」開始。</div></div>`;
+      const single = show.filter(x => !x.passageId || true);
+      if (!show.length) {
+        box.innerHTML = `<div class="card"><div class="empty">此科別目前無題目。可切換科別或按「產生／更新今日題組」。</div></div>`;
         return;
       }
-      box.innerHTML = allShow.map(item => {
-        const q = QUESTION_BANK.find(x => x.id === item.qid);
+      box.innerHTML = show.map(item => {
+        const q = getQuestionObj(item);
         if (!q) return '';
         const done = item.status === 'answered';
         let optsHtml = q.opts.map((o, i) => {
@@ -1047,13 +1217,17 @@
         }
         const conf = item.confidence ? `<span class="badge">${item.confidence}</span>` : '';
         const result = done ? (item.correct ? '<span class="badge" style="background:#e6f5f2;color:#0f7b6c;">答對</span>' : '<span class="badge" style="background:#fdecec;color:#eb5757;">答錯</span>') : '';
+        // 篇章題：整組完成才顯示單題解析也可先顯示
         const explain = done ? `<div class="quiz-explain show"><b>解析</b><br>${escapeHtml(q.explain)}</div>` : '';
+        const kpBtn = `<button class="btn btn-sm" onclick="linkToKeyPoint('${item.subject}','${item.chap || q.chap || ''}')">＋考題重點</button>`;
+        const vocabBtns = (q.vocab || []).map(v => `<button class="btn btn-sm" onclick="addVocab('eng','${escapeHtml(v.word)}','${escapeHtml(v.meaning)}')">＋單字 ${escapeHtml(v.word)}</button>`).join('');
         return `<div class="quiz-card ${done ? 'done' : ''}">
           <div class="quiz-meta"><span class="badge badge-subj ${subjectClass(item.subject)}">${item.subject}</span>
-            <span class="badge">${q.chap || ''}</span>${conf}${result}</div>
+            <span class="badge">${item.chap || q.chap || ''}</span>${conf}${result}${kpBtn}</div>
           <div class="quiz-q">${escapeHtml(q.q)}</div>
           <div class="quiz-opts">${optsHtml}</div>
           ${actions}${explain}
+          ${done && vocabBtns ? `<div style="margin-top:8px;">${vocabBtns}</div>` : ''}
         </div>`;
       }).join('');
     }
@@ -1071,17 +1245,16 @@
         alert('請先選擇一個選項');
         return;
       }
-      const q = QUESTION_BANK.find(x => x.id === item.qid);
+      const q = getQuestionObj(item);
       item.confidence = confidence;
       item.correct = item.choice === q.ans;
       item.status = 'answered';
       item.answeredAt = new Date().toISOString();
-      // 錯題或「猜測」→ 錯題本 + 艾賓豪斯
       if (!item.correct || confidence === '猜測') {
         state.errors.push({
           id: uid(), subject: item.subject,
           cause: item.correct ? '不熟悉／猜測' : '觀念或計算錯誤',
-          note: q.q.slice(0, 80) + ' → ' + q.explain.slice(0, 100),
+          note: (q.q || '').slice(0, 80) + ' → ' + (q.explain || '').slice(0, 100),
           date: todayStr(), chap: item.chap
         });
         const base = new Date();
@@ -1089,7 +1262,7 @@
           const dt = new Date(base); dt.setDate(dt.getDate() + d);
           state.reviews.push({
             id: uid(), subject: item.subject,
-            title: `複習：${q.q.slice(0, 40)}…`,
+            title: `複習：${(q.q || '').slice(0, 40)}…`,
             due: dt.toISOString().slice(0, 10),
             intervalIndex: i, done: false, fromQuiz: item.qid
           });
@@ -1097,6 +1270,33 @@
       }
       saveState();
       renderQuizList();
+    }
+    function linkToKeyPoint(subj, chap) {
+      state.kpSubject = subj === '國文' || subj === '英文' ? '生物' : subj;
+      if (chap && KEY_POINTS[state.kpSubject] && KEY_POINTS[state.kpSubject][chap]) state.kpChap = chap;
+      else if (subj === '生物') state.kpChap = 'BIO7';
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const nav = document.querySelector('.nav-item[data-page="keypoints"]');
+      if (nav) nav.classList.add('active');
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-keypoints').classList.add('active');
+      renderKeyPoints();
+      alert('已切換到考題重點。若該章尚無重點內容，可請我補上。');
+    }
+    function addVocab(type, word, meaning) {
+      const list = type === 'eng' ? state.engVocab : state.chiVocab;
+      if (list.some(x => x.word === word)) { alert('已在單字本中'); return; }
+      list.push({ id: uid(), word, meaning, date: todayStr(), reviewDue: addDays(todayStr(), 1) });
+      saveState();
+      alert('已加入' + (type === 'eng' ? '英語' : '國文') + '單字本');
+      if (state.currentChapSubj === '英文' || state.currentChapSubj === '國文') renderChapters();
+    }
+    function openAddVocab() {
+      const word = prompt('詞彙／單字');
+      if (!word) return;
+      const meaning = prompt('意思／註解') || '';
+      const type = state.currentChapSubj === '國文' ? 'chi' : 'eng';
+      addVocab(type, word.trim(), meaning.trim());
     }
     function renderToday() { renderQuizList(); }
 
@@ -1140,27 +1340,48 @@
       const totalPages = list.reduce((s, c) => s + (c.pages || 0), 0);
       const donePages = list.filter(c => state.chapterDone[c.id]).reduce((s, c) => s + (c.pages || 0), 0);
       const next = getNextUndoneChapter(subj);
+      const isLang = subj === '國文' || subj === '英文';
 
-      document.getElementById('chapListTitle').textContent = subj + ' 章節（依頁數權重）';
+      document.getElementById('chapListTitle').textContent = subj + (isLang ? ' 單元／進度' : ' 章節（依頁數權重）');
       document.getElementById('chapStats').innerHTML = `
-        <div class="stat-card"><div class="stat-value">${doneCount}/${list.length}</div><div class="stat-label">已完成章節</div></div>
-        <div class="stat-card"><div class="stat-value">${donePages}/${totalPages}</div><div class="stat-label">已完成頁數</div></div>
+        <div class="stat-card"><div class="stat-value">${doneCount}/${list.length}</div><div class="stat-label">已完成</div></div>
+        <div class="stat-card"><div class="stat-value">${isLang ? '—' : donePages + '/' + totalPages}</div><div class="stat-label">已完成頁數</div></div>
         <div class="stat-card"><div class="stat-value">${pct}%</div><div class="stat-label">完成率</div>
           <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
         </div>
-        <div class="stat-card"><div class="stat-value">${next ? (next.pages || 0) + '頁' : '—'}</div><div class="stat-label">下一優先章</div></div>
+        <div class="stat-card"><div class="stat-value">${next ? (next.name || '').slice(0, 12) : '—'}</div><div class="stat-label">下一優先</div></div>
       `;
 
       document.getElementById('chapList').innerHTML = list.map(c => {
         const done = !!state.chapterDone[c.id];
         const isSub = c.name.startsWith('  ');
-        const weeks = suggestedWeeks(c.pages);
+        const weeks = c.pages ? suggestedWeeks(c.pages) : 0;
+        const badge = c.pages ? `${c.pages}頁 · 約${weeks}週` : '單元';
         return `<div class="chap-item ${done ? 'done' : ''} ${isSub ? 'sub-chap' : ''}">
           <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleChapter('${c.id}')">
           <span class="chap-name">${escapeHtml(c.name)}</span>
-          <span class="badge badge-chap" style="margin-left:8px;">${c.pages || 0}頁 · 約${weeks}週</span>
+          <span class="badge badge-chap" style="margin-left:8px;">${badge}</span>
         </div>`;
       }).join('');
+
+      const vc = document.getElementById('vocabCard');
+      if (isLang) {
+        vc.style.display = 'block';
+        const vocab = subj === '英文' ? state.engVocab : state.chiVocab;
+        document.getElementById('vocabTitle').textContent = subj === '英文' ? '英語單字本' : '國文單字／詞彙本';
+        document.getElementById('vocabList').innerHTML = vocab.length ? vocab.map(v =>
+          `<div class="chap-item"><span class="chap-name"><b>${escapeHtml(v.word)}</b> — ${escapeHtml(v.meaning)}</span>
+           <button class="btn btn-sm" onclick="removeVocab('${subj === '英文' ? 'eng' : 'chi'}','${v.id}')">刪</button></div>`
+        ).join('') : '<div class="empty">尚無詞彙。可從今日練習短文加入，或按「新增詞彙」。</div>';
+      } else {
+        vc.style.display = 'none';
+      }
+    }
+    function removeVocab(type, id) {
+      if (type === 'eng') state.engVocab = state.engVocab.filter(x => x.id !== id);
+      else state.chiVocab = state.chiVocab.filter(x => x.id !== id);
+      saveState();
+      renderChapters();
     }
 
     // Seed this week + next week
